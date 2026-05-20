@@ -1,0 +1,200 @@
+﻿@{
+    ViewData["Title"] = "تم الإرسال بنجاح";
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        :root {
+            --primary: #0F6E56;
+            --primary-light: #E1F5EE;
+            --gray-border: #e4e4e4;
+            --gray-bg: #f4f6f8;
+            --text-muted: #aaa;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--gray-bg);
+            min-height: 100vh;
+            direction: rtl;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem;
+        }
+
+        .sc-card {
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            border-radius: 20px;
+            border: 0.5px solid var(--gray-border);
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        .sc-header {
+            background: var(--primary);
+            padding: 2.5rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .sc-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #fff;
+            margin-bottom: 1.25rem;
+            animation: sc-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @@keyframes sc-pop {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .sc-title {
+            font-size: clamp(20px, 5vw, 24px);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .sc-sub {
+            font-size: clamp(12px, 3vw, 13px);
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .sc-body {
+            padding: clamp(1.5rem, 5vw, 2rem) clamp(1.25rem, 5vw, 1.75rem);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .sc-progress-wrap {
+            width: 100%;
+            height: 4px;
+            background: #eee;
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .sc-progress-bar {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 100px;
+            width: 100%;
+            animation: sc-drain 2s linear forwards;
+        }
+
+        @@keyframes sc-drain {
+            from {
+                width: 100%;
+            }
+
+            to {
+                width: 0%;
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .sc-progress-bar {
+                animation: none;
+            }
+
+            .sc-icon-wrap {
+                animation: none;
+            }
+        }
+
+        .sc-divider {
+            width: 100%;
+            height: 0.5px;
+            background: #f0f0f0;
+        }
+
+        .sc-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+}
+
+<div class="sc-card">
+    <div class="sc-header">
+        <div class="sc-icon-wrap">
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+        </div>
+        <div class="sc-title">تم الإرسال بنجاح!</div>
+        <div class="sc-sub">تم حفظ بيانات الضحية في النظام بنجاح</div>
+    </div>
+
+    <div class="sc-body">
+        <div class="sc-progress-wrap">
+            <div class="sc-progress-bar"></div>
+        </div>
+
+        <div class="sc-divider"></div>
+
+        <div class="sc-note">
+            <i class="ti ti-shield-check" style="font-size:13px;" aria-hidden="true"></i>
+            <span>البيانات محفوظة بأمان في النظام</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            'use strict';
+            const redirectUrl = '@Url.Action("CheckIdentity", "Register")';
+            let redirectTimer = null;
+            let cancelled = false;
+
+            function redirectNow() {
+                if (!cancelled) {
+                    cancelled = true;
+                    if (redirectTimer) clearTimeout(redirectTimer);
+                    window.location.href = redirectUrl;
+                }
+            }
+
+            redirectTimer = setTimeout(redirectNow, 2000);
+
+            window.addEventListener('beforeunload', function() {
+                if (redirectTimer) clearTimeout(redirectTimer);
+            });
+        })();
+    </script>
+}

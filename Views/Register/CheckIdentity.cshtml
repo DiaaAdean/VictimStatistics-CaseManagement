@@ -1,0 +1,553 @@
+﻿@using VictimStatistics.Models
+@{
+    ViewData["Title"] = " التحقق من هوية الضحية";
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <style>
+        /* ... نفس الستايل الرائع الخاص بك بدون تغيير ... */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f4f6f8;
+            min-height: 100vh;
+        }
+
+        .vi-page {
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem;
+        }
+
+        .vi-card {
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            border-radius: 20px;
+            border: 0.5px solid #e4e4e4;
+            overflow: hidden;
+        }
+
+        .vi-header {
+            background: #0F6E56;
+            padding: 1.75rem 1.75rem 1.5rem;
+        }
+
+        .vi-step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 100px;
+            padding: 4px 12px 4px 6px;
+            margin-bottom: 0.875rem;
+        }
+
+        .vi-step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            color: #0F6E56;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vi-step-txt {
+            font-size: 11px;
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+        }
+
+        .vi-header-title {
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 3px;
+        }
+
+        .vi-header-sub {
+            font-size: clamp(11px, 2.8vw, 13px);
+            color: rgba(255,255,255,0.65);
+            font-weight: 400;
+        }
+
+        .vi-body {
+            padding: clamp(1.25rem, 4vw, 1.75rem) clamp(1.25rem, 4vw, 1.75rem);
+        }
+
+        .vi-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: #FCEBEB;
+            border: 0.5px solid #F09595;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 1.25rem;
+            font-size: 13px;
+            color: #791F1F;
+        }
+
+            .vi-alert i {
+                flex-shrink: 0;
+                font-size: 16px;
+                margin-top: 1px;
+            }
+
+        .vi-lbl {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            letter-spacing: .04em;
+            margin-bottom: 8px;
+        }
+
+        .vi-input-wrap {
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .vi-id-input {
+            width: 100%;
+            padding: clamp(13px, 3vw, 17px) 46px;
+            font-family: 'Cairo', sans-serif;
+            font-size: clamp(17px, 5vw, 21px);
+            font-weight: 700;
+            letter-spacing: clamp(3px, 1.2vw, 5px);
+            text-align: center;
+            border: 1.5px solid #ccc;
+            border-radius: 12px;
+            background: #fff;
+            color: #111;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            -webkit-appearance: none;
+        }
+
+            .vi-id-input:focus {
+                border-color: #0F6E56;
+                box-shadow: 0 0 0 3px rgba(15,110,86,.12);
+            }
+
+            .vi-id-input.vi-ok {
+                border-color: #0F6E56;
+                box-shadow: 0 0 0 3px rgba(15,110,86,.12);
+            }
+
+            .vi-id-input.vi-err {
+                border-color: #A32D2D;
+                box-shadow: 0 0 0 3px rgba(163,45,45,.12);
+            }
+
+            .vi-id-input::placeholder {
+                font-size: clamp(12px, 3vw, 14px);
+                letter-spacing: 2px;
+                font-weight: 400;
+                color: #bbb;
+            }
+
+        .vi-id-icon {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #aaa;
+            pointer-events: none;
+        }
+
+        .vi-id-status {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .vi-hint {
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .vi-hint-ok {
+            color: #0F6E56;
+        }
+
+        .vi-hint-err {
+            color: #A32D2D;
+        }
+
+        .vi-hint-neutral {
+            color: #999;
+        }
+
+        .vi-rules {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .vi-rule {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 0.5px solid #e4e4e4;
+            background: #f7f7f7;
+            font-size: clamp(10px, 2.5vw, 11px);
+            color: #999;
+            white-space: nowrap;
+            transition: all .2s;
+        }
+
+            .vi-rule i {
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+
+            .vi-rule.vi-pass {
+                background: #E1F5EE;
+                border-color: #5DCAA5;
+                color: #085041;
+            }
+
+            .vi-rule.vi-fail {
+                background: #FCEBEB;
+                border-color: #F09595;
+                color: #791F1F;
+            }
+
+        .vi-divider {
+            height: 0.5px;
+            background: #efefef;
+            margin: 0 0 1.5rem;
+        }
+
+        .vi-chips-lbl {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            letter-spacing: .04em;
+            margin-bottom: 10px;
+        }
+
+        .vi-chips {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 1.75rem;
+        }
+
+            .vi-chips input[type="radio"] {
+                display: none;
+            }
+
+        .vi-chip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: clamp(12px, 3vw, 16px) 6px clamp(10px, 3vw, 14px);
+            border: 1.5px solid #ddd;
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .18s, background .18s, transform .1s;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+            .vi-chip:active {
+                transform: scale(0.96);
+            }
+
+        .vi-chip-icon {
+            width: clamp(34px, 8vw, 42px);
+            height: clamp(34px, 8vw, 42px);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(17px, 4vw, 21px);
+            background: #f0f0f0;
+            color: #888;
+            transition: background .18s, color .18s;
+        }
+
+        .vi-chip-name {
+            font-size: clamp(11px, 3vw, 13px);
+            font-weight: 600;
+            color: #222;
+            transition: color .18s;
+        }
+
+        .vi-chip-en {
+            font-size: clamp(9px, 2vw, 11px);
+            color: #bbb;
+        }
+
+        .vi-chip.vi-active-martyr {
+            border-color: #A32D2D;
+            background: #FCEBEB;
+        }
+
+            .vi-chip.vi-active-martyr .vi-chip-icon {
+                background: #F7C1C1;
+                color: #A32D2D;
+            }
+
+            .vi-chip.vi-active-martyr .vi-chip-name {
+                color: #A32D2D;
+            }
+
+        .vi-chip.vi-active-prisoner {
+            border-color: #185FA5;
+            background: #E6F1FB;
+        }
+
+            .vi-chip.vi-active-prisoner .vi-chip-icon {
+                background: #B5D4F4;
+                color: #185FA5;
+            }
+
+            .vi-chip.vi-active-prisoner .vi-chip-name {
+                color: #185FA5;
+            }
+
+        .vi-chip.vi-active-missing {
+            border-color: #854F0B;
+            background: #FAEEDA;
+        }
+
+            .vi-chip.vi-active-missing .vi-chip-icon {
+                background: #FAC775;
+                color: #854F0B;
+            }
+
+            .vi-chip.vi-active-missing .vi-chip-name {
+                color: #854F0B;
+            }
+
+        .vi-cta {
+            width: 100%;
+            padding: clamp(13px, 3vw, 15px);
+            border: none;
+            border-radius: 12px;
+            background: #0F6E56;
+            color: #E1F5EE;
+            font-family: 'Cairo', sans-serif;
+            font-size: clamp(13px, 3.5vw, 15px);
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: opacity .2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+            .vi-cta:disabled {
+                background: #e0e0e0;
+                color: #bbb;
+                cursor: not-allowed;
+            }
+
+        .vi-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: .875rem;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        @@media (max-width: 360px) {
+            .vi-rules {
+                flex-wrap: wrap;
+            }
+
+            .vi-rule {
+                flex: 1 1 calc(50% - 4px);
+            }
+        }
+    </style>
+}
+
+<div class="vi-page">
+    <div class="vi-card">
+        <div class="vi-header">
+            <div class="vi-step-badge">
+                <div class="vi-step-num">1</div>
+                <span class="vi-step-txt">الخطوة الأولى من2</span>
+            </div>
+            <div class="vi-header-title">التحقق من الهوية</div>
+            <div class="vi-header-sub">أدخل رقم الهوية واختر تصنيف الحالة للمتابعة</div>
+
+        </div>
+
+        <div class="vi-body">
+            @* تعديل بسيط لضمان ظهور الأخطاء القادمة من السيرفر *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="vi-alert" role="alert">
+                    <i class="ti ti-alert-circle"></i>
+                    <div asp-validation-summary="All" style="list-style:none; padding:0; margin:0;"></div>
+                </div>
+            }
+
+            <form asp-controller="Register" asp-action="ValidateIdentity" method="post" id="viForm" novalidate>
+                <label class="vi-lbl" for="nationalId">رقم هوية الضحية</label>
+                <div class="vi-input-wrap">
+                    <i class="ti ti-id-badge vi-id-icon" aria-hidden="true"></i>
+                    <input name="nationalId"
+                           id="nationalId"
+                           class="vi-id-input"
+                           type="text"
+                           inputmode="numeric"
+                           maxlength="9"
+                           placeholder="123456789"
+                           autocomplete="off"
+                           required
+                           oninput="viValidate()" />
+                    <span class="vi-id-status" id="viIdStatus"></span>
+                </div>
+
+                <div class="vi-hint" id="viHint">
+                    <i class="ti ti-info-circle" style="font-size:13px;color:#bbb"></i>
+                    <span class="vi-hint-neutral">٩ أرقام، لا يبدأ بصفر</span>
+                </div>
+
+                <div class="vi-rules">
+                    <div class="vi-rule" id="vr-len"><i class="ti ti-hash"></i> ٩ أرقام</div>
+                    <div class="vi-rule" id="vr-nozero"><i class="ti ti-forbid"></i> لا يبدأ بصفر</div>
+                    <div class="vi-rule" id="vr-numeric"><i class="ti ti-123"></i> أرقام فقط</div>
+                </div>
+
+                <div class="vi-divider"></div>
+
+                <label class="vi-chips-lbl">تصنيف الحالة</label>
+                <div class="vi-chips">
+                    <input type="radio" name="status" id="stMartyr" value="@VictimStatus.Martyr" checked />
+                    <label class="vi-chip vi-active-martyr" for="stMartyr" onclick="viPickChip(this,'vi-active-martyr')">
+                        <div class="vi-chip-icon"><i class="ti ti-feather"></i></div>
+                        <span class="vi-chip-name">شهيد</span>
+                        <span class="vi-chip-en">Martyr</span>
+                    </label>
+
+                    <input type="radio" name="status" id="stPrisoner" value="@VictimStatus.Prisoner" />
+                    <label class="vi-chip" for="stPrisoner" onclick="viPickChip(this,'vi-active-prisoner')">
+                        <div class="vi-chip-icon"><i class="ti ti-lock"></i></div>
+                        <span class="vi-chip-name">أسير</span>
+                        <span class="vi-chip-en">Prisoner</span>
+                    </label>
+
+                    <input type="radio" name="status" id="stMissing" value="@VictimStatus.Missing" />
+                    <label class="vi-chip" for="stMissing" onclick="viPickChip(this,'vi-active-missing')">
+                        <div class="vi-chip-icon"><i class="ti ti-help-circle"></i></div>
+                        <span class="vi-chip-name">مفقود</span>
+                        <span class="vi-chip-en">Missing</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="vi-cta" id="viCta" disabled>
+                    <span>بدء الفحص والتحقق</span>
+                    <i class="ti ti-arrow-left"></i>
+                </button>
+            </form>
+
+            <div class="vi-footer">
+                <i class="ti ti-shield-check" style="font-size:14px"></i>
+                <span>النظام يمنع التسجيل المكرر تلقائياً</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // دالة الـ Validation الخاصة بك تعمل بشكل مثالي
+        function viValidate() {
+            var inp = document.getElementById('nationalId');
+            var raw = inp.value.replace(/[^0-9]/g, '');
+            if (raw !== inp.value) inp.value = raw;
+
+            var v = inp.value;
+            var len = v.length;
+            var isNum = /^\d*$/.test(v);
+            var noZero = len === 0 || v[0] !== '0';
+            var complete = len === 9 && isNum && noZero;
+
+            viRule('vr-len', len === 9, len > 0);
+            viRule('vr-nozero', noZero && len > 0, len > 0);
+            viRule('vr-numeric', isNum, len > 0);
+
+            var hint = document.getElementById('viHint');
+            var status = document.getElementById('viIdStatus');
+
+            if (len === 0) {
+                inp.className = 'vi-id-input';
+                hint.innerHTML = '<i class="ti ti-info-circle" style="font-size:13px;color:#bbb"></i> <span class="vi-hint-neutral">٩ أرقام، لا يبدأ بصفر</span>';
+                status.innerHTML = '';
+            } else if (complete) {
+                inp.className = 'vi-id-input vi-ok';
+                hint.innerHTML = '<i class="ti ti-circle-check" style="font-size:13px;color:#0F6E56"></i> <span class="vi-hint-ok">رقم الهوية صحيح</span>';
+                status.innerHTML = '<i class="ti ti-circle-check" style="color:#0F6E56"></i>';
+            } else {
+                inp.className = 'vi-id-input vi-err';
+                var msg = !isNum ? 'أرقام فقط مسموح بها' : !noZero ? 'لا يبدأ بصفر' : 'المتبقي ' + (9 - len) + ' أرقام';
+                hint.innerHTML = '<i class="ti ti-alert-circle" style="font-size:13px;color:#A32D2D"></i> <span class="vi-hint-err">' + msg + '</span>';
+                status.innerHTML = '<i class="ti ti-alert-circle" style="color:#A32D2D"></i>';
+            }
+            document.getElementById('viCta').disabled = !complete;
+        }
+
+        function viRule(id, pass, touched) {
+            var el = document.getElementById(id);
+            el.className = 'vi-rule' + (!touched ? '' : pass ? ' vi-pass' : ' vi-fail');
+        }
+
+            // أضف هذا السطر داخل دالة viPickChip أو استبدلها بهذا الكود المضمون
+        function viPickChip(lbl, cls) {
+            // 1. إزالة الكلاسات النشطة من جميع الـ labels
+            document.querySelectorAll('.vi-chip').forEach(function(c) {
+                c.classList.remove('vi-active-martyr', 'vi-active-prisoner', 'vi-active-missing');
+            });
+
+            // 2. إضافة الكلاس النشط للـ label الذي ضغطت عليه
+            lbl.classList.add(cls);
+
+            // 3. (مهم جداً) تفعيل الـ Radio Button المرتبط به برمجياً
+            var radioId = lbl.getAttribute('for');
+            document.getElementById(radioId).checked = true;
+        }
+    </script>
+}
+}

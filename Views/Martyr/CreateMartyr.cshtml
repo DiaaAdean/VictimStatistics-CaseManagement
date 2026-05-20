@@ -1,0 +1,1213 @@
+﻿@using VictimStatistics.Models
+@model VictimStatistics.ViewModels.MartyrViewModel
+
+@{
+    ViewData["Title"] = "تعبئة بيانات الشهيد";
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f4f6f8;
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .rm-page {
+            padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 3vw, 1.5rem);
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .rm-page-header {
+            background: #0F6E56;
+            border-radius: 16px;
+            padding: clamp(1.25rem, 4vw, 1.75rem);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .rm-step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 100px;
+            padding: 4px 12px 4px 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .rm-step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            color: #0F6E56;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rm-step-txt {
+            font-size: 11px;
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+        }
+
+        .rm-page-header-title {
+            font-size: clamp(18px, 4.5vw, 23px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 3px;
+        }
+
+        .rm-page-header-sub {
+            font-size: clamp(11px, 2.8vw, 13px);
+            color: rgba(255,255,255,0.65);
+        }
+
+        .rm-id-pill {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 100px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+            .rm-id-pill i {
+                font-size: 16px;
+                opacity: .7;
+            }
+
+        .rm-id-val {
+            font-size: clamp(13px, 3vw, 15px);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .rm-id-lbl {
+            font-size: 10px;
+            opacity: .65;
+        }
+
+        /* Cards */
+        .rm-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 0.5px solid #e4e4e4;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+
+        .rm-card-header {
+            padding: 14px 20px;
+            border-bottom: 0.5px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rm-card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .ic-green {
+            background: #E1F5EE;
+            color: #0F6E56;
+        }
+
+        .ic-blue {
+            background: #E6F1FB;
+            color: #185FA5;
+        }
+
+        .ic-rose {
+            background: #FCEBEB;
+            color: #A32D2D;
+        }
+
+        .ic-amber {
+            background: #FAEEDA;
+            color: #854F0B;
+        }
+
+        .rm-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .rm-card-sub {
+            font-size: 11px;
+            color: #999;
+            margin-top: 1px;
+        }
+
+        .rm-card-body {
+            padding: clamp(1rem, 3vw, 1.5rem);
+        }
+
+        /* Grid */
+        .rm-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .rm-grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .rm-grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .rm-col-2 {
+            grid-column: span 2;
+        }
+
+        .rm-col-3 {
+            grid-column: span 3;
+        }
+
+        @@media (max-width: 640px) {
+            .rm-grid-2, .rm-grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .rm-col-2, .rm-col-3 {
+                grid-column: span 1;
+            }
+        }
+
+        @@media (min-width: 641px) and (max-width: 800px) {
+            .rm-grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .rm-col-3 {
+                grid-column: span 2;
+            }
+        }
+
+        /* Controls */
+        .rm-lbl {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .rm-star {
+            color: #A32D2D;
+            margin-right: 2px;
+        }
+
+        .rm-input,
+        .rm-select {
+            width: 100%;
+            padding: 10px 14px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 13px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+            transition: .2s;
+        }
+
+            .rm-input:focus,
+            .rm-select:focus {
+                border-color: #0F6E56;
+                box-shadow: 0 0 0 3px rgba(15,110,86,.1);
+            }
+
+        /* Toggle */
+        .rm-toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            transition: .2s;
+            height: 100%;
+        }
+
+            .rm-toggle-wrap:has(input:checked) {
+                border-color: #0F6E56;
+                background: #f0faf6;
+            }
+
+            .rm-toggle-wrap input {
+                display: none;
+            }
+
+        .rm-toggle {
+            width: 36px;
+            height: 20px;
+            border-radius: 100px;
+            background: #ddd;
+            position: relative;
+            transition: .2s;
+            flex-shrink: 0;
+        }
+
+            .rm-toggle::after {
+                content: '';
+                position: absolute;
+                top: 3px;
+                right: 3px;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: #fff;
+                transition: .2s;
+            }
+
+        input:checked + .rm-toggle {
+            background: #0F6E56;
+        }
+
+            input:checked + .rm-toggle::after {
+                transform: translateX(-16px);
+            }
+
+        .rm-toggle-lbl {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .rm-toggle-sub {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* Spouse */
+        .rm-spouse-entry {
+            background: #fafafa;
+            border: 1.5px solid #e8e8e8;
+            border-right: 3px solid #0F6E56;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .rm-remove-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: #FCEBEB;
+            color: #A32D2D;
+            cursor: pointer;
+        }
+
+        .rm-add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1.5px dashed #0F6E56;
+            border-radius: 8px;
+            background: transparent;
+            color: #0F6E56;
+            font-family: 'Cairo';
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+            .rm-add-btn:hover {
+                background: #f0faf6;
+            }
+
+        /* Submit */
+        .rm-submit-wrap {
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rm-submit-btn {
+            padding: 14px 60px;
+            border: none;
+            border-radius: 100px;
+            background: #0F6E56;
+            color: #fff;
+            font-family: 'Cairo';
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(15,110,86,.25);
+        }
+
+        .rm-submit-note {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .rm-fade {
+            animation: rmFade .3s ease both;
+        }
+
+        @@keyframes rmFade {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .field-error-msg {
+            color: #dc2626;
+            font-size: 11px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .shake {
+            animation: shake .25s linear;
+        }
+
+        @@keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(3px);
+            }
+
+            50% {
+                transform: translateX(-3px);
+            }
+
+            75% {
+                transform: translateX(3px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .input-error {
+            border-color: #dc2626 !important;
+            background: #fff5f5 !important;
+            box-shadow: 0 0 0 4px rgba(220,38,38,.08) !important;
+        }
+    </style>
+}
+
+<div class="rm-page">
+
+    <div class="rm-page-header">
+        <div>
+            <div class="rm-step-badge">
+                <div class="rm-step-num">2</div>
+                <span class="rm-step-txt">الخطوة الثانية من 2</span>
+            </div>
+            <div class="rm-page-header-title">إكمال بيانات الشهيد</div>
+            <div class="rm-page-header-sub">يرجى التأكد من دقة البيانات قبل الإرسال</div>
+        </div>
+
+        <div class="rm-id-pill">
+            <i class="ti ti-id-badge"></i>
+            <div>
+                <div class="rm-id-lbl">رقم الهوية</div>
+                <div class="rm-id-val">@Model.NationalId</div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="SaveMartyr" method="post" id="registrationForm" novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors" style="background:#fee; padding:10px; border-radius:8px; margin-bottom:20px; color:#a00;"></div>
+        <input type="hidden" asp-for="NationalId" />
+
+        <!-- البيانات الشخصية -->
+        <div class="rm-card">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-green"><i class="ti ti-user"></i></div>
+                <div>
+                    <div class="rm-card-title">البيانات الشخصية</div>
+                    <div class="rm-card-sub">المعلومات الأساسية للشهيد</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-3">
+
+                    <div class="rm-col-2">
+                        <label class="rm-lbl">الاسم الرباعي <span class="rm-star">*</span></label>
+                        <input asp-for="FullName" class="rm-input" required placeholder="الاسم كاملاً كما في الهوية" />
+                        <span asp-validation-for="FullName" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">رقم الجوال <span class="rm-star">*</span></label>
+                        <input asp-for="PhoneNumber" class="rm-input phone-val" required maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
+                        <span asp-validation-for="PhoneNumber" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">الجنس <span class="rm-star">*</span></label>
+                        <select asp-for="Gender"
+                                class="rm-select"
+                                id="genderSelector"
+                                required
+                                onchange="logicManager()"
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.GenderType>()">
+                            @* <option value="">-- اختر الجنس --</option> *@
+                        </select>
+                        <span asp-validation-for="Gender" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">الحالة الاجتماعية <span class="rm-star">*</span></label>
+                        <!-- بعد — أضف option فارغ في البداية -->
+                        <select asp-for="MaritalStatus"
+                                id="maritalStatusSelector"
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.SocialStatus>()"
+                                class="rm-select"
+                                required
+                                onchange="logicManager()">
+                        </select>
+                        <span asp-validation-for="MaritalStatus" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
+                        <!-- FIX: removed incorrect default value (DateTime.Now is wrong for BirthDate) -->
+                        <input asp-for="BirthDate" type="date" class="rm-input" required />
+                        <span asp-validation-for="BirthDate" class="field-error-msg"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- بيانات الاستشهاد -->
+        <div class="rm-card">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-amber"><i class="ti ti-flame"></i></div>
+                <div>
+                    <div class="rm-card-title">بيانات الاستشهاد</div>
+                    <div class="rm-card-sub">تفاصيل تاريخ الاستشهاد</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-3">
+                    <div>
+                        <label class="rm-lbl">تاريخ الاستشهاد <span class="rm-star">*</span></label>
+                        <input asp-for="MartyrdomDate" type="date" class="rm-input" required " />
+                        <span asp-validation-for="MartyrdomDate" class="field-error-msg"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- السكن والنزوح -->
+        <div class="rm-card">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-amber"><i class="ti ti-map-pin"></i></div>
+                <div>
+                    <div class="rm-card-title">السكن والنزوح</div>
+                    <div class="rm-card-sub">بيانات مكان الإقامة الحالي</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-3">
+
+                    <div>
+                        <label class="rm-lbl">منطقة السكن <span class="rm-star">*</span></label>
+                        <select asp-for="Address"
+                                class="rm-select"
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.AddressArea>()">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl" style="visibility:hidden;">النزوح</label>
+                        <label class="rm-toggle-wrap">
+                            <input asp-for="IsDisplaced" type="checkbox" id="isDisplacedCheck" onchange="toggleDisplacement()" />
+                            <div class="rm-toggle"></div>
+                            <div>
+                                <div class="rm-toggle-lbl">العائلة نازحة حالياً</div>
+                                <div class="rm-toggle-sub">فعّل لإدخال مكان النزوح</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="displacementLocationSection" style="display:none;" class="rm-col-3">
+                        <label class="rm-lbl">مكان النزوح الحالي <span class="rm-star">*</span></label>
+                        <input asp-for="DisplaceLocation"
+                               class="rm-input"
+                               id="displaceLocationInput"
+                               placeholder="مثال: دير البلح - مدرسة أبو تمام" />
+                        <span asp-validation-for="DisplaceLocation" class="field-error-msg"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- الأبناء -->
+        <div id="childrenSection" class="rm-card" style="display:none;">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-blue"><i class="ti ti-users"></i></div>
+                <div>
+                    <div class="rm-card-title">الأبناء</div>
+                    <div class="rm-card-sub">وجود أبناء قاصرين يستوجب إضافة وصي شرعي</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-2">
+
+                    <!-- هل يوجد أبناء أحياء -->
+                    <label class="rm-toggle-wrap">
+                        <input asp-for="HasLivingChildren"
+                               type="checkbox"
+                               id="hasLivingChildrenCheck"
+                               onchange="logicManager()" />
+                        <div class="rm-toggle"></div>
+                        <div>
+                            <div class="rm-toggle-lbl">يوجد أبناء أحياء</div>
+                            <div class="rm-toggle-sub">فعّل لإدخال عدد الأبناء</div>
+                        </div>
+                    </label>
+
+                    <!-- عدد الأبناء الأحياء -->
+                    <div id="livingChildrenCountSection" style="display:none;">
+                        <label class="rm-lbl">عدد الأبناء الأحياء <span class="rm-star">*</span></label>
+                        <input asp-for="LivingChildrenCount"
+                               type="number"
+                               class="rm-input"
+                               min="1"
+                               max="40"
+                               id="livingChildrenInput"
+                               placeholder="0" />
+                        <span asp-validation-for="LivingChildrenCount" class="field-error-msg"></span>
+                    </div>
+
+                    <!-- هل يوجد أبناء أقل من 15 سنة -->
+                    <label class="rm-toggle-wrap">
+                        <input asp-for="HasChildrenUnder15"
+                               type="checkbox"
+                               id="hasChildrenUnder15Check"
+                               onchange="logicManager()" />
+                        <div class="rm-toggle"></div>
+                        <div>
+                            <div class="rm-toggle-lbl">يوجد أبناء أقل من 15 سنة</div>
+                            <div class="rm-toggle-sub">فعّل لإدخال عدد الأبناء القاصرين</div>
+                        </div>
+                    </label>
+
+                    <!-- عدد الأبناء أقل من 15 -->
+                    <div id="childrenUnder15CountSection" style="display:none;">
+                        <label class="rm-lbl">عدد الأبناء أقل من 15 سنة <span class="rm-star">*</span></label>
+                        <input asp-for="ChildrenUnder15Count"
+                               type="number"
+                               class="rm-input"
+                               min="1"
+                               max="40"
+                               id="childrenUnder15Input"
+                               placeholder="0" />
+                        <span asp-validation-for="ChildrenUnder15Count" class="field-error-msg"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- الوصي -->
+        <div id="guardianSection" class="rm-card" style="display:none;">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-blue"><i class="ti ti-shield-check"></i></div>
+                <div>
+                    <div class="rm-card-title">بيانات الوصي الشرعي</div>
+                    <div class="rm-card-sub">معلومات الشخص المسؤول عن الأبناء القاصرين</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-3">
+
+                    <div>
+                        <label class="rm-lbl">اسم الوصي <span class="rm-star">*</span></label>
+                        <input asp-for="GuardianName" class="rm-input" id="gName" placeholder="الاسم الرباعي" />
+                        <span asp-validation-for="GuardianName" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">هوية الوصي <span class="rm-star">*</span></label>
+                        <input asp-for="GuardianId" class="rm-input id-val" id="gId" maxlength="9" placeholder="٩ أرقام" inputmode="numeric" pattern="[0-9]*" />
+                        <span asp-validation-for="GuardianId" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">جوال الوصي <span class="rm-star">*</span></label>
+                        <input asp-for="GuardianPhone" class="rm-input phone-val" inputmode="numeric" pattern="[0-9]*"
+                               id="gPhone" maxlength="10" placeholder="05xxxxxxxx" />
+                        <span asp-validation-for="GuardianPhone" class="field-error-msg"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- الزوجات -->
+        <div id="spousesSection" class="rm-card" style="display:none;">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-rose"><i class="ti ti-heart"></i></div>
+                <div>
+                    <div class="rm-card-title" id="spouseTitle">بيانات الزوجات</div>
+                    <div class="rm-card-sub">بيانات الشريك / الشركاء</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div id="spousesContainer"></div>
+
+                <button type="button"
+                        class="rm-add-btn"
+                        id="btnAddSpouse"
+                        style="display:none;"
+                        onclick="addSpouse()">
+                    <i class="ti ti-plus"></i>
+                    إضافة زوجة أخرى
+                </button>
+            </div>
+        </div>
+
+        <!-- البيانات المالية -->
+        <div class="rm-card">
+            <div class="rm-card-header">
+                <div class="rm-card-icon ic-blue"><i class="ti ti-credit-card"></i></div>
+                <div>
+                    <div class="rm-card-title">البيانات  المالية</div>
+                </div>
+            </div>
+
+            <div class="rm-card-body">
+                <div class="rm-grid rm-grid-3">
+
+                    <div>
+                        <label class="rm-lbl">نوع الحساب  <span class="rm-star">*</span></label>
+                        <select asp-for="ProviderType"
+                                id="providerSelector"
+                                class="rm-select"
+                                required
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.FinancialProviderType>()">
+                        </select>
+                        <span asp-validation-for="ProviderType" class="field-error-msg"></span>
+                    </div>
+
+                    <div id="bankSection">
+                        <label class="rm-lbl">البنك <span class="rm-star">*</span></label>
+                        <select asp-for="SelectedBank"
+                                class="rm-select"
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.BankName>()">
+                        </select>
+                        <span asp-validation-for="SelectedBank" class="field-error-msg"></span>
+                    </div>
+
+                    <div id="walletSection" style="display:none;">
+                        <label class="rm-lbl">المحفظة <span class="rm-star">*</span></label>
+                        <select asp-for="SelectedWallet"
+                                class="rm-select"
+                                asp-items="Html.GetEnumSelectList<VictimStatistics.Models.WalletProvider>()">
+                        </select>
+                        <span asp-validation-for="SelectedWallet" class="field-error-msg"></span>
+                    </div>
+
+                    <div>
+                        <label class="rm-lbl">رقم الحساب / الجوال <span class="rm-star">*</span></label>
+                        <input asp-for="FinancialAccountNumber" class="rm-input" required />
+                        <span asp-validation-for="FinancialAccountNumber" class="field-error-msg"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="rm-submit-wrap">
+            <button type="submit" class="rm-submit-btn">
+                <i class="ti ti-send"></i>
+                <span>حفظ وإرسال البيانات</span>
+            </button>
+            <div class="rm-submit-note">
+                <i class="ti ti-lock"></i>
+                البيانات محفوظة بشكل آمن
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+
+        // ==========================
+        // التحقق من صحة البيانات
+        // ==========================
+
+        function isValidNationalId(id) {
+            // رقم هوية فلسطيني: 9 أرقام، لا يبدأ بصفر
+            return /^[1-9][0-9]{8}$/.test(id);
+        }
+
+        // FIX: أضفنا لشبكات الاتصال الفلسطينية
+        function isValidMobile(phone) {
+            return /^(059|056)[0-9]{7}$/.test(phone);
+        }
+
+        // ==========================
+        // المنطق العام للنموذج
+        // ==========================
+
+                // دالة مساعدة لتنظيف رسالة الخطأ (ضعها قبل logicManager)
+        function clearFieldError(input) {
+            if (!input) return;
+            input.classList.remove('input-error');
+            input.classList.remove('shake');
+            var parent = input.parentElement;
+            if (parent) {
+                var oldMsg = parent.querySelector('.field-error-msg');
+                if (oldMsg) oldMsg.remove();
+            }
+        }
+        function logicManager() {
+            var gender = parseInt(document.getElementById('genderSelector')?.value || 0);
+            var marital = parseInt(document.getElementById('maritalStatusSelector')?.value || 0);
+
+            // [تحديث] جمع كل عناصر الأبناء والوصي في الأعلى لضمان إمكانية استخدامها في أي مكان بالدالة
+            var childrenSection = document.getElementById('childrenSection');
+            var hasLivingChildrenCheck = document.getElementById('hasLivingChildrenCheck');
+            var livingChildrenCountSection = document.getElementById('livingChildrenCountSection');
+            var livingChildrenInput = document.getElementById('livingChildrenInput');
+
+            var under15ToggleSection = document.getElementById('under15ToggleSection');
+            var hasChildrenUnder15Check = document.getElementById('hasChildrenUnder15Check');
+            var childrenUnder15CountSection = document.getElementById('childrenUnder15CountSection');
+            var childrenUnder15Input = document.getElementById('childrenUnder15Input');
+
+            var guardianSection = document.getElementById('guardianSection');
+            var gName = document.getElementById('gName');
+            var gId = document.getElementById('gId');
+            var gPhone = document.getElementById('gPhone');
+
+            var spouseSection = document.getElementById('spousesSection');
+            var spouseTitle = document.getElementById('spouseTitle');
+            var spousesContainer = document.getElementById('spousesContainer');
+            var addBtn = document.getElementById('btnAddSpouse');
+
+            var isSingle = (marital === 1);
+
+            // 1. إظهار/إخفاء قسم الأبناء بالكامل بناءً على الحالة الاجتماعية
+            if (childrenSection) {
+                if (isSingle || marital === 0) {
+                    childrenSection.style.display = 'none';
+
+                    // تنظيف التبديلات وقيم الأعداد بشكل آمن تماماً
+                    if (hasLivingChildrenCheck) hasLivingChildrenCheck.checked = false;
+                    if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
+                    if (livingChildrenInput) { livingChildrenInput.value = ""; livingChildrenInput.required = false; }
+                    if (childrenUnder15Input) { childrenUnder15Input.value = ""; childrenUnder15Input.required = false; }
+
+                    // تنظيف الوصي أيضاً لأن الأعزب ليس لديه أبناء بالأساس
+                    if (gName) gName.value = "";
+                    if (gId) gId.value = "";
+                    if (gPhone) gPhone.value = "";
+                } else {
+                    childrenSection.style.display = 'block';
+                }
+            }
+
+            // 2. إدارة منطق الأبناء الأحياء وحقل العدد
+            if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && (marital !== 1 && marital !== 0)) {
+                if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'block';
+                if (livingChildrenInput) livingChildrenInput.required = true;
+                if (under15ToggleSection) under15ToggleSection.style.display = 'block';
+            } else {
+                if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'none';
+                if (livingChildrenInput) {
+                    livingChildrenInput.required = false;
+                    livingChildrenInput.value = "";
+                }
+                if (under15ToggleSection) under15ToggleSection.style.display = 'none';
+                if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
+            }
+
+            // 3. إدارة منطق الأبناء أقل من 15 سنة وحقل العدد الخاص بهم
+            if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && hasChildrenUnder15Check && hasChildrenUnder15Check.checked && (marital !== 1 && marital !== 0)) {
+                if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'block';
+                if (childrenUnder15Input) childrenUnder15Input.required = true;
+            } else {
+                if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
+                if (childrenUnder15Input) {
+                    childrenUnder15Input.required = false;
+                    childrenUnder15Input.value = "";
+                }
+            }
+
+            // 4. إدارة منطق قسم الوصي (مبني بدقة على فحص الأبناء دون الـ 15 النشطين)
+            var showGuardian = (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && hasChildrenUnder15Check && hasChildrenUnder15Check.checked && (marital !== 1 && marital !== 0));
+
+            if (guardianSection) {
+                guardianSection.style.display = showGuardian ? 'block' : 'none';
+            }
+
+            if (gName) gName.required = showGuardian;
+            if (gId) gId.required = showGuardian;
+            if (gPhone) gPhone.required = showGuardian;
+
+            if (!showGuardian) {
+                if (gName) { gName.value = ""; gName.classList.remove('input-error'); }
+                if (gId) { gId.value = ""; gId.classList.remove('input-error'); }
+                if (gPhone) { gPhone.value = ""; gPhone.classList.remove('input-error'); }
+            }
+
+            // 5. إدارة منطق قسم الزوجات والشركاء
+            var isMale = (gender === 1);
+            var isFemale = (gender === 2);
+            var isMarried = (marital === 2);
+            var isPolygamous = (marital === 3);
+            var showSpouse = (isMale && (isMarried || isPolygamous)) || (isFemale && isMarried);
+
+            if (spouseSection) spouseSection.style.display = showSpouse ? 'block' : 'none';
+            if (spouseTitle) spouseTitle.innerText = isMale ? "بيانات الزوجات" : "بيانات الزوج";
+            if (addBtn) addBtn.style.display = (isMale && isPolygamous) ? "inline-flex" : "none";
+
+            // 6. تنظيف قسم الزوجات تماماً وإلغاء الـ required إذا كان مخفياً
+            if (!showSpouse) {
+                if (spousesContainer) spousesContainer.innerHTML = "";
+                document.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
+                    inp.removeAttribute('required');
+                    inp.classList.remove('input-error');
+                });
+                return;
+            }
+
+            // 7. التأكد من فتح سطر زوجة واحدة على الأقل عند ظهور القسم
+            if (spousesContainer && spousesContainer.innerHTML.trim() === "") {
+                if (typeof addSpouse === 'function') addSpouse();
+            }
+
+            // 8. إعادة تفعيل required لكافة حقول الزوجات النشطة بالشاشة
+            if (spousesContainer) {
+                spousesContainer.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
+                    inp.setAttribute('required', 'required');
+                });
+            }
+        }        // إضافة / حذف زوجة
+        // ==========================
+
+        function addSpouse() {
+            var container = document.getElementById('spousesContainer');
+            var idx = container.querySelectorAll('.rm-spouse-entry').length;
+
+            if (idx >= 4) {
+                alert('الحد الأقصى 4 زوجات');
+                return;
+            }
+
+            var gender = document.getElementById('genderSelector').value;
+            var lbl = gender === "0" ? "الزوجة" : "الزوج";
+
+            // بدون required ثابت — تُدار من logicManager
+            var html =
+                `<div class="rm-spouse-entry rm-fade">
+                    <button type="button" class="rm-remove-btn" onclick="removeSpouse(this)">
+                        <i class="ti ti-trash"></i>
+                    </button>
+                    <div class="rm-grid rm-grid-3" style="padding-left:38px;">
+                        <div>
+                            <label class="rm-lbl">اسم ${lbl} <span class="rm-star">*</span></label>
+                            <input name="Spouses[${idx}].Name"
+                                   class="rm-input"
+                                   data-required-spouse
+                                   placeholder="الاسم الرباعي" />
+                        </div>
+                        <div>
+                            <label class="rm-lbl">هوية ${lbl} <span class="rm-star">*</span></label>
+                            <input name="Spouses[${idx}].NationalId"
+                                   class="rm-input id-val"
+                                   data-required-spouse
+                                   maxlength="9"
+                                   inputmode="numeric"
+                                   pattern="[0-9]*"
+                                   placeholder="٩ أرقام" />
+                        </div>
+                        <div>
+                            <label class="rm-lbl">تاريخ الزواج <span class="rm-star">*</span></label>
+                            <input name="Spouses[${idx}].MarriageDate"
+                                   type="date"
+                                   class="rm-input"
+                                   data-required-spouse />
+                        </div>
+                    </div>
+                </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+
+            // ربط أحداث التنظيف على الحقول الجديدة
+            container.querySelectorAll('.rm-spouse-entry:last-child .rm-input')
+                .forEach(function (field) {
+                    field.addEventListener('input',  function () { clearFieldError(this); });
+                    field.addEventListener('change', function () { clearFieldError(this); });
+                });
+
+            // تطبيق required على الحقول الجديدة فوراً
+            container.querySelectorAll('.rm-spouse-entry:last-child [data-required-spouse]')
+                .forEach(function (inp) {
+                    inp.setAttribute('required', 'required');
+                });
+        }
+
+        function removeSpouse(btn) {
+            var gender = document.getElementById('genderSelector').value;
+            var total  = document.querySelectorAll('.rm-spouse-entry').length;
+
+            // FIX: منع حذف الزوج الوحيد إذا كان الجنس أنثى (زوج واحد إلزامي)
+            if (gender === "1" && total === 1) {
+                alert('يجب وجود زوج واحد على الأقل');
+                return;
+            }
+
+            btn.closest('.rm-spouse-entry').remove();
+
+            // إعادة ترقيم الأسماء بعد الحذف
+            document.querySelectorAll('.rm-spouse-entry').forEach(function (row, i) {
+                row.querySelectorAll('input').forEach(function (inp) {
+                    inp.name = inp.name.replace(/\[\d+\]/, '[' + i + ']');
+                });
+            });
+        }
+
+        // ==========================
+        // البنك / المحفظة
+        // ==========================
+
+        document.getElementById('providerSelector')
+            .addEventListener('change', function () {
+
+                var value = parseInt(this.value || 0);
+
+                var bankSection = document.getElementById('bankSection');
+                var walletSection = document.getElementById('walletSection');
+
+                var bankSelect = document.querySelector('#bankSection select');
+                var walletSelect = document.querySelector('#walletSection select');
+
+                // reset
+                bankSection.style.display = 'none';
+                walletSection.style.display = 'none';
+
+                bankSelect.removeAttribute('required');
+                walletSelect.removeAttribute('required');
+
+                clearFieldError(bankSelect);
+                clearFieldError(walletSelect);
+
+                // Bank
+                if (value === 1) {
+                    bankSection.style.display = 'block';
+                    bankSelect.setAttribute('required', 'required');
+                }
+
+                // Wallet
+                else if (value === 2) {
+                    walletSection.style.display = 'block';
+                    walletSelect.setAttribute('required', 'required');
+                }
+            });        // ==========================
+        // النزوح
+        // ==========================
+
+        function toggleDisplacement() {
+            var isDisplaced = document.getElementById('isDisplacedCheck').checked;
+            var section     = document.getElementById('displacementLocationSection');
+            var input       = document.getElementById('displaceLocationInput');
+
+            section.style.display = isDisplaced ? 'block' : 'none';
+
+            if (isDisplaced) {
+                input.setAttribute('required', 'required');
+            } else {
+                input.removeAttribute('required');
+                input.classList.remove('input-error');
+                clearFieldError(input);
+            }
+        }
+
+        // ==========================
+        // أدوات الأخطاء
+        // ==========================
+
+        function clearFieldError(input) {
+            input.classList.remove('input-error');
+            input.classList.remove('shake');
+            var oldMsg = input.parentElement.querySelector('.field-error-msg');
+            if (oldMsg) { oldMsg.remove(); }
+        }
+
+        function showFieldError(input, message) {
+            clearFieldError(input);
+            input.classList.add('input-error');
+            input.classList.add('shake');
+            var msg = document.createElement('div');
+            msg.className = 'field-error-msg';
+            msg.innerText = message;
+            input.parentElement.appendChild(msg);
+        }
+
+        function isVisible(el) {
+            return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+        }
+
+        // تنظيف الخطأ فور التعديل
+        document.querySelectorAll('.rm-input, .rm-select')
+            .forEach(function (field) {
+                field.addEventListener('input',  function () { clearFieldError(this); });
+                field.addEventListener('change', function () { clearFieldError(this); });
+            });
+
+        // ==========================
+        // التحقق عند الإرسال
+        // ==========================
+
+        document.getElementById('registrationForm')
+            .addEventListener('submit', function (e) {
+
+                var hasErrors       = false;
+                var firstErrorField = null;
+
+                // تنظيف الأخطاء القديمة
+                document.querySelectorAll('.rm-input, .rm-select')
+                    .forEach(function (i) { clearFieldError(i); });
+
+                // الحقول المطلوبة المرئية فقط
+                var requiredFields =
+                    Array.from(this.querySelectorAll('[required]'))
+                        .filter(function (field) { return isVisible(field); });
+
+                requiredFields.forEach(function (field) {
+
+                    // حقل فارغ
+                    if (!field.value || !field.value.trim()) {
+                        hasErrors = true;
+                        showFieldError(field, 'هذا الحقل مطلوب');
+                        if (!firstErrorField) { firstErrorField = field; }
+                        return;
+                    }
+
+                    // تحقق رقم الهوية
+                    if (field.classList.contains('id-val')) {
+                        if (!isValidNationalId(field.value)) {
+                            hasErrors = true;
+                            showFieldError(field, 'رقم الهوية غير صحيح');
+                            if (!firstErrorField) { firstErrorField = field; }
+                        }
+                    }
+
+                    // تحقق رقم الجوال
+                    if (field.classList.contains('phone-val')) {
+                        if (!isValidMobile(field.value)) {
+                            hasErrors = true;
+                            showFieldError(field, 'رقم الجوال غير صحيح');
+                            if (!firstErrorField) { firstErrorField = field; }
+                        }
+                    }
+                });
+
+                if (hasErrors) {
+                    e.preventDefault();
+                    firstErrorField.focus({ preventScroll: false });
+                    firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+        // ==========================
+        // استعادة الزوجات عند Validation Error
+        // ==========================
+
+        // FIX: إعادة بناء واجهة الزوجات من البيانات الموجودة في الـ DOM
+               function restoreSpouses() {
+            var existing = document.querySelectorAll('[name^="Spouses["]');
+            if (existing.length > 0) {
+                document.getElementById('spousesSection').style.display = 'block';
+
+                // إعادة تفعيل required وأحداث التنظيف على الحقول المُستعادة
+                document.querySelectorAll('[data-required-spouse]')
+                    .forEach(function (inp) {
+                        inp.setAttribute('required', 'required');
+                        inp.addEventListener('input',  function () { clearFieldError(this); });
+                        inp.addEventListener('change', function () { clearFieldError(this); });
+                    });
+            }
+        }
+
+        // ==========================
+        // تهيئة الصفحة
+        // ==========================
+
+        window.onload = function () {
+            restoreSpouses();
+            logicManager();
+            toggleDisplacement();
+            document.getElementById('providerSelector').dispatchEvent(new Event('change'));
+        };
+
+    </script>
+}
