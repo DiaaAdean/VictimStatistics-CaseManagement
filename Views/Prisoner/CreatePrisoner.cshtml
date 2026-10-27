@@ -1,4 +1,4 @@
-﻿@using VictimStatistics.Models
+@using VictimStatistics.Models
 @model VictimStatistics.ViewModels.PrisonerViewModel
 
 @{
@@ -9,7 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -412,6 +413,22 @@
             font-weight: 600;
         }
 
+        .rm-validation-summary {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            color: #b91c1c;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .rm-validation-summary ul {
+            margin: 0;
+            padding-right: 1.25rem;
+        }
+
         .shake {
             animation: shake .25s linear;
         }
@@ -469,6 +486,8 @@
 
     <form asp-action="SavePrisoner" method="post" id="registrationForm" novalidate>
 
+        <div asp-validation-summary="All" class="rm-validation-summary" role="alert"></div>
+
         <input type="hidden" asp-for="NationalId" />
 
         <!-- البيانات الشخصية -->
@@ -494,6 +513,11 @@
                         <label class="rm-lbl">رقم الجوال <span class="rm-star">*</span></label>
                         <input asp-for="PhoneNumber" class="rm-input phone-val" required maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
                         <span asp-validation-for="PhoneNumber" class="field-error-msg"></span>
+                    </div>
+                    <div>
+                        <label class="rm-lbl"> رقم جوال بديل  <span class="rm-star"></span></label>
+                        <input asp-for="PhoneNumber2" class="rm-input phone-val"  maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
+                        <span asp-validation-for="PhoneNumber2" class="field-error-msg"></span>
                     </div>
 
                     <div>
@@ -525,7 +549,9 @@
                     <div>
                         <label class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
                         <!-- FIX: removed incorrect default value (DateTime.Now is wrong for BirthDate) -->
-                        <input asp-for="BirthDate" type="date" class="rm-input" required />
+                        <input asp-for="BirthDate" type="text"
+                               class="rm-input date-input"
+                               placeholder="dd/MM/yyyy" required />
                         <span asp-validation-for="BirthDate" class="field-error-msg"></span>
 
                     </div>
@@ -549,12 +575,13 @@
                 <div class="rm-grid rm-grid-3">
 
                     <div>
+                        
                         <label class="rm-lbl">تاريخ الاعتقال <span class="rm-star">*</span></label>
-                        <input asp-for="ArrestDate"
-                               type="date"
-                               class="rm-input"
-                               required
-                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+
+                        <input asp-for="ArrestDate" type="text"
+                               class="rm-input date-input"
+                               placeholder="dd/MM/yyyy" required />
+
                         <span asp-validation-for="ArrestDate" class="field-error-msg"></span>
                     </div>
 
@@ -705,6 +732,7 @@
             </div>
 
             <div class="rm-card-body">
+                <span asp-validation-for="Spouses" class="field-error-msg"></span>
                 <div id="spousesContainer"></div>
 
                 <button type="button"
@@ -770,7 +798,7 @@
             </div>
         </div>
 
-        <!-- Submit -->
+       <!-- Submit -->
         <div class="rm-submit-wrap">
             <button type="submit" class="rm-submit-btn">
                 <i class="ti ti-send"></i>
@@ -780,14 +808,26 @@
                 <i class="ti ti-lock"></i>
                 البيانات محفوظة بشكل آمن
             </div>
-        </div>
-
+        </div> 
     </form>
 </div>
 
 @section Scripts {
     <script>
 
+
+
+                // دالة مخصصة لتهيئة الـ Flatpickr على أي عنصر منعاً لتكرار الكود
+        // دالة مخصصة لتهيئة الـ Flatpickr بشكل سليم يمنع تعارض التواريخ مع السيرفر
+        function initFlatpickr(selectorOrElement) {
+            flatpickr(selectorOrElement, {
+                altInput: true,         // يطلب من المكتبة إنشاء حقل مرئي وهمي للمستخدم وإخفاء الأصلي
+                altFormat: "d/m/Y",     // الصيغة التي تظهر للمستخدم في الشاشة (مثل 15/05/2026)
+                dateFormat: "Y-m-d",    // الصيغة الحقيقية القياسية التي تُرسل لخلفية ASP.NET (مثل 2026-05-15)
+                allowInput: true,       // السماح بالكتابة اليدوية داخل الحقل
+                maxDate: "today"        // منع اختيار تواريخ مستقبلية
+            });
+        }
         // ==========================
         // التحقق من صحة البيانات
         // ==========================
@@ -799,6 +839,7 @@
 
         // FIX: أضفنا لشبكات الاتصال الفلسطينية
         function isValidMobile(phone) {
+
             return /^(059|056)[0-9]{7}$/.test(phone);
         }
 
@@ -806,143 +847,199 @@
         // المنطق العام للنموذج
         // ==========================
 
-            function clearFieldError(input) {
-            if (!input) return;
-            input.classList.remove('input-error');
-            input.classList.remove('shake');
-            var parent = input.parentElement;
-            if (parent) {
-                var oldMsg = parent.querySelector('.field-error-msg');
-                if (oldMsg) oldMsg.remove();
+             function isVisible(el) {
+            return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+        }
+
+        function getFlatpickrValue(field) {
+            if (field && field._flatpickr) {
+                return (field._flatpickr.input.value || '').trim();
             }
+            return (field.value || '').trim();
+        }
+
+        function getValidationTarget(field) {
+            if (field && field._flatpickr && field._flatpickr.altInput) {
+                return field._flatpickr.altInput;
+            }
+            return field;
+        }
+
+        function shouldValidateField(field) {
+            if (!field) return false;
+            if (field._flatpickr) {
+                var alt = field._flatpickr.altInput;
+                return isVisible(alt) || isVisible(field);
+            }
+            return isVisible(field);
+        }
+
+        function validateRequiredField(field, message) {
+            var value = getFlatpickrValue(field);
+            var target = getValidationTarget(field);
+            if (!value) {
+                showFieldError(target, message || 'هذا الحقل مطلوب');
+                return { ok: false, target: target };
+            }
+            if (field.classList.contains('id-val') && !isValidNationalId(value)) {
+                showFieldError(target, 'رقم الهوية غير صحيح');
+                return { ok: false, target: target };
+            }
+            if (field.classList.contains('phone-val') && !isValidMobile(value)) {
+                showFieldError(target, 'رقم الجوال غير صحيح');
+                return { ok: false, target: target };
+            }
+            return { ok: true, target: target };
         }
 
 
 
+
         function logicManager() {
-            // قراءة القيم بطريقة آمنة
-            var genderElem = document.getElementById('genderSelector');
-            var gender = parseInt(genderElem ? genderElem.value : 0);
-            var maritalElem = document.getElementById('maritalStatusSelector');
-            var marital = parseInt(maritalElem ? maritalElem.value : 0);
+                    var genderElem = document.getElementById('genderSelector');
+                    var gender = parseInt(genderElem ? genderElem.value : 0);
+                    var maritalElem = document.getElementById('maritalStatusSelector');
+                    var marital = parseInt(maritalElem ? maritalElem.value : 0);
+                    var polygamousOption = maritalElem ? maritalElem.querySelector('option[value="3"]') : null;
 
-            // العناصر
-            var childrenSection = document.getElementById('childrenSection');
-            var hasLivingChildrenCheck = document.getElementById('hasLivingChildrenCheck');
-            var hasChildrenUnder15Check = document.getElementById('hasChildrenUnder15Check');
-            var livingChildrenCountSection = document.getElementById('livingChildrenCountSection');
-            var livingChildrenInput = document.getElementById('livingChildrenInput');
-            var childrenUnder15CountSection = document.getElementById('childrenUnder15CountSection');
-            var childrenUnder15Input = document.getElementById('childrenUnder15Input');
-            var spouseSection = document.getElementById('spousesSection');
-            var spouseTitle = document.getElementById('spouseTitle');
-            var spousesContainer = document.getElementById('spousesContainer');
-            var addBtn = document.getElementById('btnAddSpouse');
+                    var childrenSection = document.getElementById('childrenSection');
+                    var hasLivingChildrenCheck = document.getElementById('hasLivingChildrenCheck');
+                    var hasChildrenUnder15Check = document.getElementById('hasChildrenUnder15Check');
+                    var livingChildrenCountSection = document.getElementById('livingChildrenCountSection');
+                    var livingChildrenInput = document.getElementById('livingChildrenInput');
+                    var childrenUnder15CountSection = document.getElementById('childrenUnder15CountSection');
+                    var childrenUnder15Input = document.getElementById('childrenUnder15Input');
+                    var spouseSection = document.getElementById('spousesSection');
+                    var spouseTitle = document.getElementById('spouseTitle');
+                    var spousesContainer = document.getElementById('spousesContainer');
+                    var addBtn = document.getElementById('btnAddSpouse');
 
-            var isSingle = (marital === 1);
+                    var isSingle = (marital === 1);
 
-            // 1. إظهار/إخفاء قسم الأبناء بالكامل
-            if (childrenSection) {
-                if (isSingle || marital === 0) {
-                    childrenSection.style.display = 'none';
-                    if (hasLivingChildrenCheck) hasLivingChildrenCheck.checked = false;
-                    if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
-                    if (livingChildrenInput) {
-                        livingChildrenInput.value = "";
-                        livingChildrenInput.required = false;
-                        clearFieldError(livingChildrenInput);
+                    // فحص ومنع خيار متعدد للأنثى
+                    if (polygamousOption) {
+                        if (gender === 2) { // إذا كانت أنثى
+                            polygamousOption.disabled = true;
+                            polygamousOption.style.display = 'none';
+
+                            // لو كانت مختارة متعدد وتحولت لأنثى، صفر الاختيار
+                            if (marital === 3) {
+                                maritalElem.value = "";
+                                marital = 0;
+                            }
+                        } else { // إذا كان ذكراً (أو أي حالة أخرى)
+                            // أعد إظهار وتفعيل الخيار بشكل طبيعي
+                            polygamousOption.disabled = false;
+                            polygamousOption.style.display = 'block';
+                        }
                     }
-                    if (childrenUnder15Input) {
-                        childrenUnder15Input.value = "";
-                        childrenUnder15Input.required = false;
-                        clearFieldError(childrenUnder15Input);
+
+                    // 1. إظهار/إخفاء قسم الأبناء بالكامل
+                    if (childrenSection) {
+                        if (isSingle || marital === 0) {
+                            childrenSection.style.display = 'none';
+                            if (hasLivingChildrenCheck) hasLivingChildrenCheck.checked = false;
+                            if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
+                            if (livingChildrenInput) {
+                                livingChildrenInput.value = "";
+                                livingChildrenInput.required = false;
+                                clearFieldError(livingChildrenInput);
+                            }
+                            if (childrenUnder15Input) {
+                                childrenUnder15Input.value = "";
+                                childrenUnder15Input.required = false;
+                                clearFieldError(childrenUnder15Input);
+                            }
+                            if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'none';
+                            if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
+                        } else {
+                            childrenSection.style.display = 'block';
+                        }
                     }
-                    if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'none';
-                    if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
-                } else {
-                    childrenSection.style.display = 'block';
-                }
-            }
 
-            // 2. الأبناء الأحياء
-            if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && !isSingle && marital !== 0) {
-                if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'block';
-                if (livingChildrenInput) livingChildrenInput.required = true;
-            } else {
-                if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'none';
-                if (livingChildrenInput) {
-                    livingChildrenInput.required = false;
-                    livingChildrenInput.value = "";
-                    clearFieldError(livingChildrenInput);
-                }
-                if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
-                if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
-                if (childrenUnder15Input) {
-                    childrenUnder15Input.required = false;
-                    childrenUnder15Input.value = "";
-                    clearFieldError(childrenUnder15Input);
-                }
-            }
+                    // 2. الأبناء الأحياء
+                    if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && !isSingle && marital !== 0) {
+                        if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'block';
+                        if (livingChildrenInput) livingChildrenInput.required = true;
+                    } else {
+                        if (livingChildrenCountSection) livingChildrenCountSection.style.display = 'none';
+                        if (livingChildrenInput) {
+                            livingChildrenInput.required = false;
+                            livingChildrenInput.value = "";
+                            clearFieldError(livingChildrenInput);
+                        }
+                        if (hasChildrenUnder15Check) hasChildrenUnder15Check.checked = false;
+                        if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
+                        if (childrenUnder15Input) {
+                            childrenUnder15Input.required = false;
+                            childrenUnder15Input.value = "";
+                            clearFieldError(childrenUnder15Input);
+                        }
+                    }
 
-            // 3. الأبناء أقل من 15
-            if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && hasChildrenUnder15Check && hasChildrenUnder15Check.checked && !isSingle && marital !== 0) {
-                if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'block';
-                if (childrenUnder15Input) childrenUnder15Input.required = true;
-            } else {
-                if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
-                if (childrenUnder15Input) {
-                    childrenUnder15Input.required = false;
-                    childrenUnder15Input.value = "";
-                    clearFieldError(childrenUnder15Input);
-                }
-            }
+                    // 3. الأبناء أقل من 15
+                    if (hasLivingChildrenCheck && hasLivingChildrenCheck.checked && hasChildrenUnder15Check && hasChildrenUnder15Check.checked && !isSingle && marital !== 0) {
+                        if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'block';
+                        if (childrenUnder15Input) {
+                            childrenUnder15Input.required = true;
+                        }
+                    } else {
+                        if (childrenUnder15CountSection) childrenUnder15CountSection.style.display = 'none';
+                        if (childrenUnder15Input) {
+                            childrenUnder15Input.required = false;
+                            childrenUnder15Input.value = "";
+                            clearFieldError(childrenUnder15Input);
+                        }
+                    }
 
-            // 4. الزوجات (بدون وصي)
-            var isMale = (gender === 1);
-            var isFemale = (gender === 2);
-            var isMarried = (marital === 2);
-            var isPolygamous = (marital === 3);
-            var showSpouse = (isMale && (isMarried || isPolygamous)) || (isFemale && isMarried);
+                    // 4. الزوجات
+                    var isMale = (gender === 1);
+                    var isFemale = (gender === 2);
+                    var isMarried = (marital === 2);
+                    var isPolygamous = (marital === 3);
+                    var showSpouse = (isMale && (isMarried || isPolygamous)) || (isFemale && isMarried);
 
-            if (spouseSection) spouseSection.style.display = showSpouse ? 'block' : 'none';
-            if (spouseTitle) spouseTitle.innerText = isMale ? "بيانات الزوجات" : "بيانات الزوج";
-            if (addBtn) addBtn.style.display = (isMale && isPolygamous) ? "inline-flex" : "none";
+                    if (spouseSection) spouseSection.style.display = showSpouse ? 'block' : 'none';
+                    if (spouseTitle) spouseTitle.innerText = isMale ? "بيانات الزوجات" : "بيانات الزوج";
+                    if (addBtn) addBtn.style.display = (isMale && isPolygamous) ? "inline-flex" : "none";
 
-            if (!showSpouse) {
-                if (spousesContainer) spousesContainer.innerHTML = "";
-                document.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
-                    inp.removeAttribute('required');
-                    inp.classList.remove('input-error');
-                });
-                return;
-            }
+                    if (!showSpouse) {
+                        if (spousesContainer) spousesContainer.innerHTML = "";
+                        document.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
+                            inp.removeAttribute('required');
+                            inp.classList.remove('input-error');
+                        });
+                        return;
+                    }
 
-            if (spousesContainer && spousesContainer.innerHTML.trim() === "") {
-                if (typeof addSpouse === 'function') addSpouse();
-            }
+                    if (spousesContainer && spousesContainer.innerHTML.trim() === "") {
+                        if (typeof addSpouse === 'function') addSpouse();
+                    }
 
-            if (spousesContainer) {
-                spousesContainer.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
-                    inp.setAttribute('required', 'required');
-                });
-            }
-        }       // ==========================
-        // إضافة / حذف زوجة
+                    if (spousesContainer) {
+                        spousesContainer.querySelectorAll('[data-required-spouse]').forEach(function(inp) {
+                            inp.setAttribute('required', 'required');
+                        });
+                    }
+                }        // إضافة / حذف زوجة
         // ==========================
 
         function addSpouse() {
             var container = document.getElementById('spousesContainer');
             var idx = container.querySelectorAll('.rm-spouse-entry').length;
+        if (gender === "2" && idx >= 1) {
+            alert('لا يمكن إضافة أكثر من زوج واحد');
+            return;
+        }
 
-            if (idx >= 4) {
-                alert('الحد الأقصى 4 زوجات');
-                return;
-            }
+        if (gender === "1" && idx >= 4) {
+            alert('الحد الأقصى 4 زوجات');
+            return;
+        }
 
             var gender = document.getElementById('genderSelector').value;
-            var lbl = gender === "1" ? "الزوجة" : "الزوج";
+            var lbl = gender === "2" ? "الزوج" : "الزوجة";
 
-            // بدون required ثابت — تُدار من logicManager
             var html =
                 `<div class="rm-spouse-entry rm-fade">
                     <button type="button" class="rm-remove-btn" onclick="removeSpouse(this)">
@@ -951,14 +1048,14 @@
                     <div class="rm-grid rm-grid-3" style="padding-left:38px;">
                         <div>
                             <label class="rm-lbl">اسم ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].Name"
+                            <input name="Spouses[${idx}].SpouseName"
                                    class="rm-input"
                                    data-required-spouse
                                    placeholder="الاسم الرباعي" />
                         </div>
                         <div>
                             <label class="rm-lbl">هوية ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].NationalId"
+                            <input name="Spouses[${idx}].SpouseNationalId"
                                    class="rm-input id-val"
                                    data-required-spouse
                                    maxlength="9"
@@ -968,15 +1065,22 @@
                         </div>
                         <div>
                             <label class="rm-lbl">تاريخ الزواج <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].MarriageDate"
-                                   type="date"
-                                   class="rm-input"
+                            <input name="Spouses[${idx}].MarriageContractDate"
+                                     type="text"
+                                   class="rm-input spouse-date"
+                                   placeholder="dd/MM/yyyy"
                                    data-required-spouse />
                         </div>
                     </div>
                 </div>`;
 
             container.insertAdjacentHTML('beforeend', html);
+
+            // تشغيل الـ Flatpickr على العنصر الجديد فوراً بعد إنشائه
+            var newSpouse = container.lastElementChild;
+            newSpouse.querySelectorAll(".spouse-date").forEach(function(el) {
+                initFlatpickr(el);
+            });
 
             // ربط أحداث التنظيف على الحقول الجديدة
             container.querySelectorAll('.rm-spouse-entry:last-child .rm-input')
@@ -993,12 +1097,17 @@
         }
 
         function removeSpouse(btn) {
+
             var gender = document.getElementById('genderSelector').value;
             var total  = document.querySelectorAll('.rm-spouse-entry').length;
 
             // FIX: منع حذف الزوج الوحيد إذا كان الجنس أنثى (زوج واحد إلزامي)
-            if (gender === "1" && total === 1) {
+            if (gender === "2" && total === 1) {
                 alert('يجب وجود زوج واحد على الأقل');
+                return;
+            }
+               if (gender === "1" && total === 1) {
+                alert('يجب وجود زوجة واحد على الأقل');
                 return;
             }
 
@@ -1089,9 +1198,6 @@
             input.parentElement.appendChild(msg);
         }
 
-        function isVisible(el) {
-            return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-        }
 
         // تنظيف الخطأ فور التعديل
         document.querySelectorAll('.rm-input, .rm-select')
@@ -1114,44 +1220,35 @@
                 document.querySelectorAll('.rm-input, .rm-select')
                     .forEach(function (i) { clearFieldError(i); });
 
-                // الحقول المطلوبة المرئية فقط
                 var requiredFields =
                     Array.from(this.querySelectorAll('[required]'))
-                        .filter(function (field) { return isVisible(field); });
+                        .filter(shouldValidateField);
 
                 requiredFields.forEach(function (field) {
-
-                    // حقل فارغ
-                    if (!field.value || !field.value.trim()) {
+                    var result = validateRequiredField(field, 'هذا الحقل مطلوب');
+                    if (!result.ok) {
                         hasErrors = true;
-                        showFieldError(field, 'هذا الحقل مطلوب');
-                        if (!firstErrorField) { firstErrorField = field; }
-                        return;
-                    }
-
-                    // تحقق رقم الهوية
-                    if (field.classList.contains('id-val')) {
-                        if (!isValidNationalId(field.value)) {
-                            hasErrors = true;
-                            showFieldError(field, 'رقم الهوية غير صحيح');
-                            if (!firstErrorField) { firstErrorField = field; }
-                        }
-                    }
-
-                    // تحقق رقم الجوال
-                    if (field.classList.contains('phone-val')) {
-                        if (!isValidMobile(field.value)) {
-                            hasErrors = true;
-                            showFieldError(field, 'رقم الجوال غير صحيح');
-                            if (!firstErrorField) { firstErrorField = field; }
-                        }
+                        if (!firstErrorField) { firstErrorField = result.target; }
                     }
                 });
 
+                var spouseSection = document.getElementById('spousesSection');
+                if (spouseSection && spouseSection.style.display !== 'none') {
+                    document.querySelectorAll('[data-required-spouse]').forEach(function (field) {
+                        var result = validateRequiredField(field, 'هذا الحقل مطلوب');
+                        if (!result.ok) {
+                            hasErrors = true;
+                            if (!firstErrorField) { firstErrorField = result.target; }
+                        }
+                    });
+                }
+
                 if (hasErrors) {
                     e.preventDefault();
-                    firstErrorField.focus({ preventScroll: false });
-                    firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (firstErrorField) {
+                        firstErrorField.focus({ preventScroll: false });
+                        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
                 }
             });
 
@@ -1159,8 +1256,8 @@
         // استعادة الزوجات عند Validation Error
         // ==========================
 
-        // FIX: إعادة بناء واجهة الزوجات من البيانات الموجودة في الـ DOM
-               function restoreSpouses() {
+     
+        function restoreSpouses() {
             var existing = document.querySelectorAll('[name^="Spouses["]');
             if (existing.length > 0) {
                 document.getElementById('spousesSection').style.display = 'block';
@@ -1172,19 +1269,26 @@
                         inp.addEventListener('input',  function () { clearFieldError(this); });
                         inp.addEventListener('change', function () { clearFieldError(this); });
                     });
-            }
-        }
 
-        // ==========================
-        // تهيئة الصفحة
-        // ==========================
+                // تثبيت وتصحيح: تهيئة التقويم للحقول المستعادة فوراً
+                document.querySelectorAll('.spouse-date').forEach(function(el) {
+                    initFlatpickr(el);
+                }); // ✔️ تم التصحيح: إغلاق الـ forEach بشكل سليم بـ );
 
-         window.onload = function () {
+            } // ✔️ تم التصحيح: إغلاق جملة الـ if بشكل سليم بـ }
+        } // ✔️ تم التصحيح: إغلاق الدالة restoreSpouses بالكامل بـ }
+
+
+        window.onload = function () {
+            // تشغيل التقويم للحقول الأساسية الثابتة في الصفحة أولاً
+            initFlatpickr(".date-input");
+
             restoreSpouses();
             logicManager();
             toggleDisplacement();
             document.getElementById('providerSelector').dispatchEvent(new Event('change'));
         };
+
 
     </script>
 }

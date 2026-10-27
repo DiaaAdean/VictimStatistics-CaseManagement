@@ -23,12 +23,12 @@ namespace VictimStatistics.Controllers
         [HttpPost]
         public IActionResult ValidateIdentity(string nationalId, VictimStatus status)
         {
-            // 1. فحص الوجود في السجل المدني
-            if (!_victimService.CheckIdentityInCivilRegistry(nationalId))
-            {
-                ModelState.AddModelError("", "رقم الهوية غير موجود في السجل المدني.");
-                return View("CheckIdentity");
-            }
+            //// 1. فحص الوجود في السجل المدني
+            //if (!_victimService.CheckIdentityInCivilRegistry(nationalId))
+            //{
+            //    ModelState.AddModelError("", "رقم الهوية غير موجود في السجل المدني.");
+            //    return View("CheckIdentity");
+            //}
 
             // 2. فحص منع التكرار
             if (_victimService.IsAlreadyRegistered(nationalId))

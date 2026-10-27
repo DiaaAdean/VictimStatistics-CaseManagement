@@ -44,7 +44,7 @@ namespace VictimStatistics.ViewModels
         public SocialStatus MaritalStatus { get; set; }
 
         // قائمة الشركاء (أزواج أو زوجات) - تدعم التعدد للرجل والزوج الواحد للمرأة
-        public List<SpouseInputModelMissing>? Spouses { get; set; } = new List<SpouseInputModelMissing>();
+        public List<FamilySpouse>? Spouses { get; set; } = new List<FamilySpouse>();
         public bool HasLivingChildren { get; set; } = false; // هل لديه أبناء أحياء؟
 
         [Range(1, 40, ErrorMessage = "يرجى إدخال عدد صحيح للأبناء الأحياء")]
@@ -68,16 +68,5 @@ namespace VictimStatistics.ViewModels
         public DateTime? DisappearanceDate { get; set; }
 
         public string LastKnownLocation { get; set; } = string.Empty;
-        public class SpouseInputModelMissing
-        {
-            public string? Name { get; set; }
-            public string? NationalId { get; set; }
-
-            [DataType(DataType.Date)]
-            [Display(Name = "تاريخ عقد الزواج")]
-            public DateTime? MarriageDate { get; set; } // جعلناه Nullable لمرونة الإدخال
-
-
-        }
     }
-    }
+}

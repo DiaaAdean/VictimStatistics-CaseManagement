@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-
 namespace VictimStatistics.Models
 {
     [Table("FamilySpouses")]
@@ -25,6 +24,7 @@ namespace VictimStatistics.Models
 
         [DataType(DataType.Date)]
         [Display(Name = "تاريخ عقد الزواج")]
+        [Column(TypeName = "date")]
         public DateTime? MarriageContractDate { get; set; }
     }
 }

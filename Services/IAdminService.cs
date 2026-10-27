@@ -15,7 +15,12 @@ namespace VictimStatistics.Services
         /// <summary>يحذف حالة بناءً على رقم الهوية</summary>
         bool DeleteCase(string nationalId);
 
+        /// <summary>يحذف حالة بناءً على المعرف الأساسي الداخلي</summary>
+        bool DeleteCaseByVictimId(int victimId);
+
         /// <summary>يصدّر الحالات كـ CSV مع BOM لدعم العربية في Excel</summary>
         byte[] ExportToCsv(string? typeFilter = null);
+        Task<PersonDetailsViewModel> GetCaseDetailsAsync(int id);
+         Task<bool> UpdatePersonAsync(PersonDetailsViewModel model) ;
     }
 }

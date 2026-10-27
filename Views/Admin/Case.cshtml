@@ -1,0 +1,1692 @@
+  @model int
+@{
+    Layout = null;
+    ViewData["Title"] = "تفاصيل الحالة";
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        :root {
+            --primary: #0066cc;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-header {
+            background: white;
+            border-bottom: 2px solid #e9ecef;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control-plaintext {
+            padding: 0.375rem 0;
+            border: none;
+            background-color: transparent;
+            font-weight: 500;
+            color: #212529;
+            min-height: 38px;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid #e9ecef;
+            gap: 1rem;
+        }
+
+            .nav-tabs .nav-link {
+                color: #6c757d;
+                border: none;
+                border-bottom: 3px solid transparent;
+                padding: 0.75rem 1rem;
+                transition: all 0.3s ease;
+            }
+
+                .nav-tabs .nav-link:hover {
+                    color: var(--primary);
+                    border-bottom-color: rgba(0, 102, 204, 0.3);
+                }
+
+                .nav-tabs .nav-link.active {
+                    color: var(--primary);
+                    border-bottom-color: var(--primary);
+                    background-color: transparent;
+                }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .badge-danger {
+            background-color: #dc3545;
+        }
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .badge-info {
+            background-color: #17a2b8;
+        }
+
+        .badge-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 13px;
+        }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.6rem 0.9rem;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+            }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .header-info h2 {
+            margin: 0;
+            color: #212529;
+        }
+
+        .header-info small {
+            color: #6c757d;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .spouse-card {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+            .tab-pane.active {
+                display: block;
+            }
+
+        .view-mode .edit-field,
+        .edit-mode .view-field,
+        #caseHeader.view-mode .edit-field,
+        #caseHeader.edit-mode .view-field {
+            display: none;
+        }
+
+        .loading-box {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .input-error {
+            border-color: var(--danger) !important;
+        }
+
+        .field-error-msg {
+            display: block;
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 0.35rem;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .header-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+                .header-actions .btn {
+                    flex: 1;
+                }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="page-header">
+            <div class="container-fluid">
+                <div class="header-section">
+                    <div class="header-info">
+                        <div class="d-flex align-items-center gap-3 view-mode" id="caseHeader">
+                            <div>
+                                <h2 class="mb-1" id="caseFullName">جاري التحميل...</h2>
+                                <small class="text-muted">رقم الهوية: <span id="caseNationalId">-</span></small>
+
+                            </div>
+                            <span class="badge badge-secondary view-field" id="caseStatusBadge">-</span>
+                            <select class="form-select edit-field" id="caseStatusSelect" data-field="status" style="max-width:10rem" aria-label="حالة الحالة">
+                                <option value="1">شهيد</option>
+                                <option value="2">مفقود</option>
+                                <option value="3">أسير</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="header-actions">
+                        <button type="button" class="btn btn-primary btn-sm view-field" id="btnEdit">تعديل</button>
+                        <button type="button" class="btn btn-success btn-sm edit-field" id="btnSave">حفظ</button>
+                        <button type="button" class="btn btn-secondary btn-sm edit-field" id="btnCancel">إلغاء</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" id="btnDelete">حذف</button>
+                        <a href="/Admin/index#sec-cases" id="btnBack" class="btn btn-outline-secondary btn-sm">العودة</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div id="alertHost"></div>
+
+            <div class="loading-box" id="loadingBox">جاري تحميل بيانات الحالة...</div>
+
+            <form id="caseForm" class="view-mode" hidden >   
+                @Html.AntiForgeryToken()
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-tab-target="personal" type="button">بيانات شخصية</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-tab-target="contact" type="button">بيانات اتصال</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-tab-target="financial" type="button">بيانات مالية</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-tab-target="family" type="button">بيانات الأسرة</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-tab-target="special" type="button">بيانات خاصة</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane active" id="personal" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">اسم صاحب الحالة</label>
+                                        <div class="form-control-plaintext view-field" data-view="fullName"></div>
+                                        <input type="text" class="form-control edit-field" data-field="fullName" required maxlength="200">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">رقم الهوية </label>
+                                        <div class="form-control-plaintext view-field" data-view="nationalId"></div>
+                                        <input type="text" class="form-control edit-field" data-field="nationalId" readonly>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">الجنس </label>
+                                        <div class="form-control-plaintext view-field" data-view="genderText"></div>
+                                        <select class="form-select edit-field" data-field="gender" required>
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">ذكر</option>
+                                            <option value="2">أنثى</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">تاريخ الميلاد</label>
+                                        <div class="form-control-plaintext view-field" data-view="birthDateText"></div>
+                                        <input type="date" class="form-control edit-field" data-field="birthDate">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">مكان السكن </label>
+                                        <div class="form-control-plaintext view-field" data-view="addressText"></div>
+                                        <select class="form-select edit-field" data-field="address" required>
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">البلد</option>
+                                            <option value="2">السطر الغربي</option>
+                                            <option value="3">السطر الشرقي</option>
+                                            <option value="4">القرارة</option>
+                                            <option value="5">معن والفخاري</option>
+                                            <option value="6">الشرقية</option>
+                                            <option value="7">حي الأمل</option>
+                                            <option value="8">المعسكر</option>
+                                            <option value="9">المواصي</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">حالة الاجتماعية </label>
+                                        <div class="form-control-plaintext view-field" data-view="maritalStatusText"></div>
+                                        <select class="form-select edit-field" data-field="maritalStatus" required>
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">أعزب/ة</option>
+                                            <option value="2">متزوج/ة</option>
+                                            <option value="3">متعدد</option>
+                                            <option value="4">أرمل/ة</option>
+                                            <option value="5">مطلق/ة</option>
+                                        </select>
+                                        <div id="maritalWarning" class="alert alert-warning d-none my-2" role="alert"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">هل العائلة نازحة؟</label>
+                                        <div class="form-control-plaintext view-field" data-view="isDisplacedText"></div>
+                                        <div class="form-check edit-field">
+                                            <input type="checkbox" class="form-check-input" id="isDisplaced" data-field="isDisplaced">
+                                            <label class="form-check-label" for="isDisplaced">نعم</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label">مكان النزوح الحالي</label>
+                                        <div class="form-control-plaintext view-field" data-view="displaceLocation"></div>
+                                        <input type="text" class="form-control edit-field" data-field="displaceLocation">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="contact" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">رقم الهاتف الأول</label>
+                                        <div class="form-control-plaintext view-field" data-view="phoneNumber"></div>
+                                        <input type="tel" class="form-control edit-field phone-val" data-field="phoneNumber" maxlength="10" inputmode="numeric" pattern="[0-9]*">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">رقم الهاتف الثاني</label>
+                                        <div class="form-control-plaintext view-field" data-view="phoneNumber2"></div>
+                                        <input type="tel" class="form-control edit-field phone-val" data-field="phoneNumber2" maxlength="10" inputmode="numeric" pattern="[0-9]*">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="financial" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">نوع الحساب</label>
+                                        <div class="form-control-plaintext view-field" data-view="providerTypeText"></div>
+                                        <select class="form-select edit-field" data-field="providerType">
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">بنك</option>
+                                            <option value="2">محفظة إلكترونية</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">البنك</label>
+                                        <div class="form-control-plaintext view-field" data-view="selectedBankText"></div>
+                                        <select class="form-select edit-field" data-field="selectedBank">
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">بنك فلسطين</option>
+                                            <option value="2">البنك الإسلامي الفلسطيني</option>
+                                            <option value="3">البنك الإسلامي العربي</option>
+                                            <option value="4">بنك القدس</option>
+                                            <option value="5">البنك العربي</option>
+                                            <option value="6">بنك القاهرة عمان</option>
+                                            <option value="7">بنك الاستثمار الفلسطيني</option>
+                                            <option value="8">بنك الإسكان للتجارة والتمويل</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">المحفظة الإلكترونية</label>
+                                        <div class="form-control-plaintext view-field" data-view="selectedWalletText"></div>
+                                        <select class="form-select edit-field" data-field="selectedWallet">
+                                            <option value="">-- اختر --</option>
+                                            <option value="1">جوال بي</option>
+                                            <option value="2">بال بي</option>
+                                            <option value="3">مالتشات</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">رقم الحساب</label>
+                                        <div class="form-control-plaintext view-field" data-view="financialAccountNumber"></div>
+                                        <input type="text" class="form-control edit-field" data-field="financialAccountNumber" maxlength="50">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="family" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="mb-4">بيانات الأسرة</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">هل لديه/ا أبناء احياء؟</label>
+                                        <div class="form-control-plaintext view-field" data-view="hasLivingChildrenText"></div>
+                                        <div class="form-check edit-field">
+                                            <input type="checkbox" class="form-check-input" id="hasLiving" data-field="hasLivingChildren">
+                                            <label class="form-check-label" for="hasLiving">نعم</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">عدد الابناء الأحياء</label>
+                                        <div class="form-control-plaintext view-field" data-view="livingChildrenCount"></div>
+                                        <input type="number" class="form-control edit-field" data-field="livingChildrenCount" min="0">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">هل لديهم أطفال أقل من 15 سنة؟</label>
+                                        <div class="form-control-plaintext view-field" data-view="hasChildrenUnder15Text"></div>
+                                        <div class="form-check edit-field">
+                                            <input type="checkbox" class="form-check-input" id="hasUnder15" data-field="hasChildrenUnder15">
+                                            <label class="form-check-label" for="hasUnder15">نعم</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">عدد الأطفال الأقل من 15 سنة</label>
+                                        <div class="form-control-plaintext view-field" data-view="childrenUnder15Count"></div>
+                                        <input type="number" class="form-control edit-field" data-field="childrenUnder15Count" min="0">
+                                    </div>
+                                </div>
+
+                                <hr>
+                                <h5 class="mb-3" id="spouseTitle">بيانات الأزواج</h5>
+                                <div id="spousesHost"></div>
+                                <button type="button" class="btn btn-outline-primary btn-sm edit-field" id="btnAddSpouse">
+                                    إضافة زوج جديد
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="special" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body" id="specialHost"></div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        (function () {
+            'use strict';
+
+            var caseId = @Model;
+            var apiUrl = '/api/cases/' + encodeURIComponent(caseId);
+            var returnPage = new URLSearchParams(window.location.search).get('returnPage') || '1';
+            var currentCase = null;
+            var isEditMode = false;
+
+                    // ==========================================
+        // حفظ نسخة أصلية من البيانات عند تحميل الصفحة
+        // تستخدم عند الإلغاء
+        // ==========================================
+        var originalCase = null;
+
+        // ==========================================
+        // مسودات مؤقتة لكل حالة
+        // تحفظ البيانات أثناء التنقل بين الحالات
+        // بدون حفظ في قاعدة البيانات
+        // ==========================================
+        var statusDrafts = {
+            1: null, // شهيد
+            2: null, // مفقود
+            3: null  // أسير
+        };
+            var statusText = { 1: 'شهيد', 2: 'مفقود', 3: 'أسير', Martyr: 'شهيد', Missing: 'مفقود', Prisoner: 'أسير' };
+            var genderText = { 1: 'ذكر', 2: 'أنثى' };
+            var nationalIdRegex = /^[1-9]\d{8}$/;
+            var mobileRegex = /^(059|056)\d{7}$/;
+            var addressText = {
+                1: 'البلد', 2: 'السطر الغربي', 3: 'السطر الشرقي', 4: 'القرارة', 5: 'معن والفخاري',
+                6: 'الشرقية', 7: 'حي الأمل', 8: 'المعسكر', 9: 'المواصي'
+            };
+            var maritalText = { 1: 'أعزب/ة', 2: 'متزوج/ة', 3: 'متعدد', 4: 'أرمل/ة', 5: 'مطلق/ة' };
+            var providerText = { 1: 'بنك', 2: 'محفظة إلكترونية' };
+            var bankText = {
+                1: 'بنك فلسطين', 2: 'البنك الإسلامي الفلسطيني', 3: 'البنك الإسلامي العربي', 4: 'بنك القدس',
+                5: 'البنك العربي', 6: 'بنك القاهرة عمان', 7: 'بنك الاستثمار الفلسطيني', 8: 'بنك الإسكان للتجارة والتمويل'
+            };
+            var walletText = { 1: 'جوال بي', 2: 'بال بي', 3: 'مالتشات' };
+
+            function isValidNationalId(id) { return nationalIdRegex.test(id); }
+            function isValidMobile(phone) { return mobileRegex.test(phone); }
+            function getActiveStatus() {
+                var sel = document.querySelector('[data-field="status"]');
+                if (isEditMode && sel) return Number(sel.value) || 0;
+                return Number(currentCase?.status || 0);
+            }
+            function getMaxSpouses() {
+                var gender = readNumber('gender');
+                var marital = readNumber('maritalStatus');
+                if (marital === 1 || marital === 4 || marital === 5 || marital === 0) return 0;
+                if (gender === 2) return 1;
+                if (marital === 2) return 1;
+                if (marital === 3) return 4;
+                return 0;
+            }
+            function requiresSpouses() {
+                var gender = readNumber('gender');
+                var marital = readNumber('maritalStatus');
+                return (gender === 1 && (marital === 2 || marital === 3)) || (gender === 2 && marital === 2);
+            }
+
+                    function showMaritalWarningIfNeeded(newStatus) {
+            var warningDiv = document.getElementById('maritalWarning');
+            if (!warningDiv) return;
+
+            // تصفير التنبيه وإخفائه افتراضياً
+            warningDiv.classList.add('d-none');
+            warningDiv.innerHTML = '';
+
+            // الحالات التي تلغي بيانات العائلة عند الحفظ (1: أعزب، 4: مطلق، 5: أرمل)
+            if (newStatus === 1 || newStatus === 4 || newStatus === 5) {
+                var lostDataList = [];
+
+                // 1. فحص وجود زوجات مضافة في تابة الأسرة
+                // (استخدم الدالة الخاصة بك التي تجلب كروت الزوجات المضافة، لنفرض اسمها getSpouseCards أو فحص الـ DOM المباشر)
+                var spousesHost = document.getElementById('spousesHost');
+                if (spousesHost && spousesHost.children.length > 0) {
+                    lostDataList.push("بيانات الزوجة/الزوجات  ");
+                }
+
+                // 2. فحص بيانات الأطفال والوصي (تؤثر فقط إذا تم التحويل إلى "أعزب" = 1)
+                if (newStatus === 1) {
+                    // قراءة قيم حقول الأطفال والوصي في الشاشة لحمايتها من الخسارة بالخطأ
+                    var hasLiving = document.getElementById('hasLiving') ? document.getElementById('hasLiving').checked : false;
+                    var hasUnder15 = document.getElementById('hasUnder15') ? document.getElementById('hasUnder15').checked : false;
+
+                    var livingInput = document.querySelector('[data-field="livingChildrenCount"]');
+                    var under15Input = document.querySelector('[data-field="childrenUnder15Count"]');
+                    var livingCount = livingInput ? Number(livingInput.value) : 0;
+                    var under15Count = under15Input ? Number(under15Input.value) : 0;
+
+                    if (hasLiving || hasUnder15 || livingCount > 0 || under15Count > 0) {
+                        lostDataList.push("بيانات وعدد الأطفال");
+                    }
+
+                    // فحص بيانات الوصي (لو كانت ظاهرة في تابة البيانات الخاصة "specialHost")
+                    var guardianInput = document.querySelector('[data-field="guardianName"]');
+                    if (guardianInput && guardianInput.value.trim() !== '') {
+                        lostDataList.push("بيانات الوصي الشرعي");
+                    }
+                }
+
+                // 3. إظهار التنبيه المخصص والملون فوراً إذا كانت هناك بيانات مدخلة فعلياً
+                if (lostDataList.length > 0) {
+                    var message = '⚠️ <strong>تنبيه:</strong> تغيير الحالة يعني أنه عند الضغط على <strong>حفظ</strong>، سيتم إلغاء وتصفير: <span class="text-danger fw-bold">(' + lostDataList.join(' و ') + ')</span> المعبئة مسبقا.';
+                    warningDiv.innerHTML = message;
+                    warningDiv.classList.remove('d-none');
+                }
+            }
+        }
+            function onStatusChange() {
+                var newStatus = readNumber('status');
+                var oldStatus = Number(currentCase?.status || 0);
+                if (!newStatus || newStatus === oldStatus) return;
+
+
+                // clearStatusFieldsOnModel(oldStatus);
+
+              // ==========================================
+                    // حفظ بيانات الحالة الحالية قبل المغادرة
+                 // ==========================================
+                  saveCurrentStatusDraft(oldStatus);
+
+               // ==========================================
+               // إذا عندنا مسودة سابقة للحالة المطلوبة
+              // رجعها
+               // ==========================================
+              if (statusDrafts[newStatus]) {
+
+                 applyStatusDraft(
+            JSON.parse(JSON.stringify(statusDrafts[newStatus]))
+               );
+
+            } else {
+
+         // ==========================================
+         // أول مرة ندخل لهذه الحالة
+          // ننشئ مسودة فارغة
+          // ==========================================
+            createEmptyDraftForStatus(newStatus);
+             }
+
+
+                currentCase.status = newStatus;
+                renderSpecial(currentCase);
+                bindLogicEvents();
+                initFlatpickr('#specialHost .edit-field[type="date"]');
+                logicManager();
+            }
+
+            document.getElementById('btnEdit').addEventListener('click', function () { setEditMode(true); });
+
+            document.getElementById('btnCancel').addEventListener('click', function () {
+                        var warningDiv = document.getElementById('maritalWarning');
+        if (warningDiv) {
+            warningDiv.classList.add('d-none');
+            warningDiv.innerHTML = '';
+        }
+                      currentCase =
+            JSON.parse(JSON.stringify(originalCase));
+
+        statusDrafts = {
+            1: null,
+            2: null,
+            3: null
+        };
+
+        statusDrafts[currentCase.status] =
+            JSON.parse(JSON.stringify(originalCase));
+                maritalDraft = null;
+
+                populate(currentCase);
+                setEditMode(false);
+            });
+            document.getElementById('btnSave').addEventListener('click', saveCase);
+            document.getElementById('btnDelete').addEventListener('click', deleteCase);
+            document.getElementById('btnAddSpouse').addEventListener('click', addSpouse);
+
+            document.querySelectorAll('[data-tab-target]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.querySelectorAll('[data-tab-target]').forEach(function (item) { item.classList.remove('active'); });
+                    document.querySelectorAll('.tab-pane').forEach(function (pane) { pane.classList.remove('active'); });
+                    button.classList.add('active');
+                    document.getElementById(button.dataset.tabTarget).classList.add('active');
+                });
+
+
+            });
+
+
+            loadCase();
+
+            async function loadCase() {
+                try {
+                    var response = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+                    var result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'تعذر تحميل بيانات الحالة');
+                    }
+
+                            currentCase = result.data;
+
+         // نسخة أصلية كاملة
+            originalCase = JSON.parse(JSON.stringify(result.data));
+
+         // إنشاء المسودة الأولى للحالة الأصلية
+         statusDrafts[currentCase.status] =
+            JSON.parse(JSON.stringify(result.data));
+                    populate(currentCase);
+                    document.getElementById('loadingBox').hidden = true;
+                    document.getElementById('caseForm').hidden = false;
+                    document.getElementById('btnBack').href = '/Admin/index?page=' + returnPage + '#sec-cases';
+                    triggerEditLogic();
+                } catch (error) {
+                    document.getElementById('loadingBox').textContent = error.message || 'حدث خطأ أثناء تحميل بيانات الحالة';
+                    showAlert('danger', error.message || 'حدث خطأ أثناء تحميل بيانات الحالة');
+                }
+            }
+                    function saveCurrentStatusDraft(status) {
+
+            if (!status)
+                return;
+
+            var draft = {};
+
+            if (status === 1) {
+
+                draft.martyrdomDate =
+                    readNullableDate('martyrdomDate');
+
+                draft.guardianName =
+                    readNullableString('guardianName');
+
+                draft.guardianId =
+                    readNullableString('guardianId');
+
+                draft.guardianPhone =
+                    readNullableString('guardianPhone');
+            }
+
+            else if (status === 2) {
+
+                draft.disappearanceDate =
+                    readNullableDate('disappearanceDate');
+
+                draft.lastKnownLocation =
+                    readNullableString('lastKnownLocation');
+            }
+
+            else if (status === 3) {
+
+                draft.arrestDate =
+                    readNullableDate('arrestDate');
+
+                draft.currentPrisonName =
+                    readNullableString('currentPrisonName');
+
+                draft.healthStatusAfterArrest =
+                    readNullableString('healthStatusAfterArrest');
+            }
+
+            statusDrafts[status] = draft;
+        }
+
+        //     async function saveCase() {
+
+        //                 var originalStatus =
+        //     Number(originalCase?.status || 0);
+
+        // var currentStatus =
+        //     getActiveStatus();
+
+        // if (originalStatus !== currentStatus) {
+
+        //     var oldName =
+        //         statusText[originalStatus];
+
+        //     var newName =
+        //         statusText[currentStatus];
+
+        //     var confirmed = confirm(
+        //         'سيتم تغيير الحالة من "' +
+        //         oldName +
+        //         '" إلى "' +
+        //         newName +
+        //         '".\n\n' +
+        //         'سيتم حذف بيانات الحالة السابقة نهائياً ' +
+        //         'والاحتفاظ ببيانات الحالة الجديدة فقط.\n\n' +
+        //         'هل تريد المتابعة؟'
+        //     );
+
+        //     if (!confirmed)
+        //         return;
+        // }
+        //         if (!validateEditForm()) return;
+
+        //         var payload = collectForm();
+        //         var button = document.getElementById('btnSave');
+        //         button.disabled = true;
+
+        //         try {
+        //             var response = await fetch(apiUrl, {
+        //                 method: 'PUT',
+        //                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        //                 body: JSON.stringify(payload)
+        //             });
+        //             var result = await response.json();
+
+        //             if (!response.ok || !result.success) {
+        //                 throw new Error(formatErrors(result));
+        //             }
+
+        //             currentCase = result.data || payload;
+        //             populate(currentCase);
+        //             setEditMode(false);
+        //             showAlert('success', result.message || 'تم تحديث بيانات الحالة بنجاح');
+        //         } catch (error) {
+        //             showAlert('danger', error.message || 'فشل حفظ بيانات الحالة');
+        //         } finally {
+        //             button.disabled = false;
+        //         }
+        //     }
+                async function saveCase() {
+
+            var originalStatus = Number(originalCase?.status || 0);
+            var currentStatus = getActiveStatus();
+
+            if (originalStatus !== currentStatus) {
+                var oldName = statusText[originalStatus];
+                var newName = statusText[currentStatus];
+
+                var confirmed = confirm(
+                    'سيتم تغيير الحالة من "' +
+                    oldName +
+                    '" إلى "' +
+                    newName +
+                    '".\n\n' +
+                    'سيتم حذف بيانات الحالة السابقة نهائياً ' +
+                    'والاحتفاظ ببيانات الحالة الجديدة فقط.\n\n' +
+                    'هل تريد المتابعة؟'
+                );
+
+                if (!confirmed)
+                    return;
+            }
+
+            if (!validateEditForm()) return;
+
+            var payload = collectForm();
+            var button = document.getElementById('btnSave');
+            button.disabled = true;
+
+            try {
+                // ✅ جلب قيمة التوكن من الـ HTML بشكل آمن
+                var tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+                var token = tokenElement ? tokenElement.value : '';
+
+                var response = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        // ✅ إضافة التوكن هنا ليتعرف عليه السيرفر ويسمح بالتعديل
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                var result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(formatErrors(result));
+                }
+
+                currentCase = result.data || payload;
+                populate(currentCase);
+                setEditMode(false);
+                showAlert('success', result.message || 'تم تحديث بيانات الحالة بنجاح');
+            } catch (error) {
+                showAlert('danger', error.message || 'فشل حفظ بيانات الحالة');
+            } finally {
+                button.disabled = false;
+            }
+        }
+        function applyStatusDraft(draft) {
+
+            if (!draft)
+                return;
+
+            Object.assign(currentCase, draft);
+        }
+                function createEmptyDraftForStatus(status) {
+
+            if (status === 1) {
+
+                statusDrafts[1] = {
+
+                    martyrdomDate: null,
+                    guardianName: '',
+                    guardianId: '',
+                    guardianPhone: ''
+                };
+            }
+
+            else if (status === 2) {
+
+                statusDrafts[2] = {
+
+                    disappearanceDate: null,
+                    lastKnownLocation: ''
+                };
+            }
+
+            else if (status === 3) {
+
+                statusDrafts[3] = {
+
+                    arrestDate: null,
+                    currentPrisonName: '',
+                    healthStatusAfterArrest: ''
+                };
+            }
+
+            Object.assign(
+                currentCase,
+                statusDrafts[status]
+            );
+        }
+            async function deleteCase() {
+                if (!currentCase || !currentCase.victimId) return;
+                if (!confirm('هل أنت متأكد من حذف هذه الحالة؟')) return;
+
+                var button = document.getElementById('btnDelete');
+                button.disabled = true;
+
+                try {
+                    var response = await fetch('/api/cases/' + encodeURIComponent(currentCase.victimId), {
+                        method: 'DELETE',
+                        headers: { Accept: 'application/json' }
+                    });
+                    var result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'فشل حذف الحالة');
+                    }
+
+                    window.location.href = '/Admin/index?page=' + returnPage + '#sec-cases';
+                } catch (error) {
+                    button.disabled = false;
+                    showAlert('danger', error.message || 'حدث خطأ أثناء حذف الحالة');
+                }
+            }
+
+            function populate(data) {
+
+                setText('caseFullName', data.fullName);
+                setText('caseNationalId', data.nationalId);
+                setStatusBadge(data.status);
+
+                setView('fullName', data.fullName);
+                setView('nationalId', data.nationalId);
+                setView('genderText', mapText(genderText, data.gender));
+                setView('birthDateText', formatDate(data.birthDate));
+                setView('addressText', mapText(addressText, data.address));
+                setView('maritalStatusText', mapText(maritalText, data.maritalStatus));
+                setView('phoneNumber', data.phoneNumber);
+                setView('phoneNumber2', data.phoneNumber2);
+                setView('providerTypeText', mapText(providerText, data.providerType));
+                setView('selectedBankText', mapText(bankText, data.selectedBank));
+                setView('selectedWalletText', mapText(walletText, data.selectedWallet));
+                setView('financialAccountNumber', data.financialAccountNumber);
+                setView('isDisplacedText', yesNo(data.isDisplaced));
+                setView('displaceLocation', data.displaceLocation);
+                setView('hasLivingChildrenText', yesNo(data.hasLivingChildren));
+                setView('livingChildrenCount', data.livingChildrenCount);
+                setView('hasChildrenUnder15Text', yesNo(data.hasChildrenUnder15));
+                setView('childrenUnder15Count', data.childrenUnder15Count);
+
+                setField('fullName', data.fullName);
+                setField('nationalId', data.nationalId);
+                setField('gender', data.gender);
+                setField('birthDate', toDateInput(data.birthDate));
+                setField('address', data.address);
+                setField('maritalStatus', data.maritalStatus);
+                setField('phoneNumber', data.phoneNumber);
+                setField('phoneNumber2', data.phoneNumber2);
+                setField('providerType', data.providerType);
+                setField('selectedBank', data.selectedBank);
+                setField('selectedWallet', data.selectedWallet);
+                setField('financialAccountNumber', data.financialAccountNumber);
+                setField('isDisplaced', data.isDisplaced);
+                setField('displaceLocation', data.displaceLocation);
+                setField('hasLivingChildren', data.hasLivingChildren);
+                setField('livingChildrenCount', data.livingChildrenCount);
+                setField('hasChildrenUnder15', data.hasChildrenUnder15);
+                setField('childrenUnder15Count', data.childrenUnder15Count);
+                setField('status', data.status);
+
+                renderSpouses(data.spouses || []);
+                renderSpecial(data);
+                bindLogicEvents();
+                triggerEditLogic();
+            }
+
+            function collectForm() {
+                var payload = Object.assign({}, currentCase);
+                payload.fullName = readString('fullName');
+                payload.nationalId = readString('nationalId');
+                payload.gender = readNumber('gender');
+                payload.birthDate = readNullableDate('birthDate');
+                payload.address = readNumber('address');
+                payload.maritalStatus = readNumber('maritalStatus');
+                payload.phoneNumber = readString('phoneNumber');
+                payload.phoneNumber2 = readNullableString('phoneNumber2');
+                payload.providerType = readNumber('providerType');
+                payload.selectedBank = readNullableNumber('selectedBank');
+                payload.selectedWallet = readNullableNumber('selectedWallet');
+                payload.financialAccountNumber = readString('financialAccountNumber');
+                payload.isDisplaced = readChecked('isDisplaced');
+                payload.displaceLocation = readNullableString('displaceLocation');
+                payload.hasLivingChildren = readChecked('hasLivingChildren');
+                payload.livingChildrenCount = readNullableNumber('livingChildrenCount');
+                payload.hasChildrenUnder15 = readChecked('hasChildrenUnder15');
+                payload.childrenUnder15Count = readNullableNumber('childrenUnder15Count');
+                payload.spouses = collectSpouses();
+                payload.status = getActiveStatus();
+
+                payload.martyrdomDate = null;
+                payload.guardianName = null;
+                payload.guardianId = null;
+                payload.guardianPhone = null;
+                payload.disappearanceDate = null;
+                payload.lastKnownLocation = '';
+                payload.arrestDate = null;
+                payload.currentPrisonName = '';
+                payload.healthStatusAfterArrest = '';
+
+                var status = getActiveStatus();
+                if (status === 1) {
+                    payload.martyrdomDate = readNullableDate('martyrdomDate');
+                          var hasUnder15 = readChecked('hasChildrenUnder15');
+        payload.guardianName = hasUnder15 ?  readNullableString('guardianName'): null;
+        payload.guardianId   = hasUnder15 ?  readNullableString('guardianId'):null;
+        payload.guardianPhone = hasUnder15 ? readNullableString('guardianPhone'):null;
+                } else if (status === 2) {
+                    payload.disappearanceDate = readNullableDate('disappearanceDate');
+                    payload.lastKnownLocation = readNullableString('lastKnownLocation') || '';
+                } else if (status === 3) {
+                    payload.arrestDate = readNullableDate('arrestDate');
+                    payload.currentPrisonName = readNullableString('currentPrisonName') || '';
+                    payload.healthStatusAfterArrest = readNullableString('healthStatusAfterArrest') || '';
+                }
+
+                return payload;
+            }
+
+            function renderSpouses(spouses) {
+                var host = document.getElementById('spousesHost');
+                host.innerHTML = '';
+
+                spouses.forEach(function (spouse) {
+                    host.insertAdjacentHTML('beforeend', buildSpouseCard(spouse));
+                });
+
+                reindexSpouses();
+                if (!spouses.length) {
+                    host.innerHTML = '<div class="alert alert-info" data-empty-spouses>لا توجد بيانات زواج</div>';
+                }
+            }
+
+            function buildSpouseCard(spouse) {
+                var model = spouse || {};
+                var partnerLabel = readNumber('gender') === 2 ? 'زوج' : 'زوجة';
+                return [
+                    '<div class="spouse-card" data-spouse-index="0">',
+                    '<button type="button" class="btn btn-outline-danger btn-sm edit-field mb-2" data-remove-spouse>حذف</button>',
+                    '<input type="hidden" data-spouse-field="id" value="' + esc(model.id || 0) + '">',
+                    '<input type="hidden" data-spouse-field="victimId" value="' + esc(model.victimId || currentCase?.victimId || 0) + '">',
+                    '<div class="row">',
+                    spouseField('اسم ' + partnerLabel, 'spouseName', model.spouseName, 'text', 'SpouseName'),
+                    spouseField('رقم الهوية', 'spouseNationalId', model.spouseNationalId, 'text', 'SpouseNationalId', 'id-val', 9),
+                    spouseField('تاريخ الزواج', 'marriageContractDate', toDateInput(model.marriageContractDate), 'date', 'MarriageContractDate'),
+                    '</div>',
+                    '</div>'
+                ].join('');
+            }
+
+            function spouseField(label, field, value, type, modelName, extraClass, maxLength) {
+                return [
+                    '<div class="col-md-4 mb-2">',
+                    '<label class="form-label"' + (field === 'spouseName' ? ' data-partner-name-label' : '') + '>' + label + ' <span class="text-danger edit-field">*</span></label>',
+                    '<div class="form-control-plaintext view-field">' + esc(type === 'date' ? formatDate(value) : value) + '</div>',
+                    '<input type="' + (type || 'text') + '" class="form-control form-control-sm edit-field ' + (extraClass || '') + '"',
+                    ' data-spouse-field="' + field + '" data-spouse-model="' + modelName + '"',
+                    maxLength ? ' maxlength="' + maxLength + '"' : '',
+                    field === 'spouseNationalId' ? ' inputmode="numeric" pattern="[0-9]*"' : '',
+                    ' data-required-spouse value="' + esc(value || '') + '">',
+                    '</div>'
+                ].join('');
+            }
+
+            function addSpouse() {
+                var activeCount = getSpouseCards().length;
+                var maxSpouses = getMaxSpouses();
+
+                if (maxSpouses === 0) {
+                    showAlert('warning', 'لا يمكنك إضافة زوج جديد للحالة الاجتماعية المحددة');
+                    return;
+                }
+
+                    if (activeCount >= maxSpouses) {
+                    showAlert('warning', maxSpouses === 1
+                        ? 'الحد الأقصى للزوجين هو 1'
+                        : 'الحد الأقصى للزوجين هو 4');
+                    logicManager();
+                    return;
+                }
+
+                var host = document.getElementById('spousesHost');
+                var empty = host.querySelector('[data-empty-spouses]');
+                if (empty) empty.remove();
+
+                host.insertAdjacentHTML('beforeend', buildSpouseCard({ id: 0, victimId: currentCase.victimId }));
+                reindexSpouses();
+                bindLogicEvents();
+                initFlatpickr(host.lastElementChild.querySelector('[data-spouse-field="marriageContractDate"]'));
+                logicManager();
+            }
+
+            function removeSpouse(button) {
+                var card = button.closest('[data-spouse-index]');
+                if (!card) return;
+                card.remove();
+                reindexSpouses();
+                logicManager();
+            }
+
+            function reindexSpouses() {
+                getSpouseCards().forEach(function (card, index) {
+                    card.dataset.spouseIndex = index;
+                    card.querySelectorAll('[data-spouse-field]').forEach(function (input) {
+                        var modelName = input.dataset.spouseModel || input.dataset.spouseField;
+                        input.name = 'Spouses[' + index + '].' + modelName;
+                    });
+                });
+            }
+
+            function collectSpouses() {
+                return getSpouseCards().map(function (card) {
+                    return {
+                        id: Number(readSpouse(card, 'id')) || 0,
+                        victimId: currentCase.victimId,
+                        spouseName: readSpouse(card, 'spouseName'),
+                        spouseNationalId: readSpouse(card, 'spouseNationalId'),
+                        marriageContractDate: readSpouse(card, 'marriageContractDate') || null
+                    };
+                });
+            }
+        function getSpouseCards() {
+            // 1. نجلب البطاقات بناءً على السيلكتور الخاص بك بدقة
+            var allCards = Array.from(document.querySelectorAll('#spousesHost [data-spouse-index]'));
+
+            // 2. نفلترها لاستثناء البطاقات المخفية
+            return allCards.filter(function(card) {
+                return card.style.display !== 'none' && !card.classList.contains('d-none');
+            });
+        }
+
+            function renderSpecial(data) {
+                var status = Number(data.status);
+                var host = document.getElementById('specialHost');
+
+                if (status === 1) {
+                    host.innerHTML = [
+                        '<h5 class="mb-4">بيانات الشهيد</h5>',
+                        '<div class="row">',
+                        fieldBlock('تاريخ الاستشهاد ', 'martyrdomDate', formatDate(data.martyrdomDate), toDateInput(data.martyrdomDate), 'date'),
+                        fieldBlock('اسم الوصي ', 'guardianName', data.guardianName),
+                        fieldBlock('رقم هوية الوصي ', 'guardianId', data.guardianId),
+                        '</div>',
+                        '<div class="row">',
+                        fieldBlock('هاتف الوصي ', 'guardianPhone', data.guardianPhone, null, 'tel', 'col-md-6'),
+                        '</div>'
+                    ].join('');
+                } else if (status === 2) {
+                    host.innerHTML = [
+                        '<h5 class="mb-4">بيانات المفقود</h5>',
+                        '<div class="row">',
+                        fieldBlock('تاريخ الاختفاء ', 'disappearanceDate', formatDate(data.disappearanceDate), toDateInput(data.disappearanceDate), 'date', 'col-md-6'),
+                        fieldBlock('آخر مكان معروف ', 'lastKnownLocation', data.lastKnownLocation, null, 'text', 'col-md-6'),
+                        '</div>'
+                    ].join('');
+                } else if (status === 3) {
+                    host.innerHTML = [
+                        '<h5 class="mb-4">بيانات الأسير</h5>',
+                        '<div class="row">',
+                        fieldBlock('تاريخ الاعتقال', 'arrestDate', formatDate(data.arrestDate), toDateInput(data.arrestDate), 'date'),
+                        fieldBlock('اسم السجن الحالي', 'currentPrisonName', data.currentPrisonName),
+                        fieldBlock('الحالة الصحية بعد الأسر', 'healthStatusAfterArrest', data.healthStatusAfterArrest, data.healthStatusAfterArrest, 'text'),
+                        '</div>'
+                    ].join('');
+                } else {
+                    host.innerHTML = '<div class="alert alert-info">لا توجد بيانات خاصة لهذه الحالة</div>';
+                }
+            }
+
+            function fieldBlock(label, field, viewValue, editValue, type, colClass) {
+                var inputValue = editValue !== undefined && editValue !== null ? editValue : viewValue;
+                var extraClass = field === 'guardianId' ? ' id-val' : (field === 'guardianPhone' ? ' phone-val' : '');
+                var extraAttrs = field === 'guardianId' ? ' maxlength="9" inputmode="numeric" pattern="[0-9]*"' : '';
+                if (field === 'guardianPhone') extraAttrs = ' maxlength="10" inputmode="numeric" pattern="[0-9]*"';
+                if (field === 'healthStatusAfterArrest') extraAttrs = ' placeholder="صف الحالة الصحية للأسير بعد الاعتقال"';
+                return [
+                    '<div class="' + (colClass || 'col-md-4') + ' mb-3">',
+                    '<label class="form-label">' + label + '</label>',
+                    '<div class="form-control-plaintext view-field">' + esc(viewValue || '-') + '</div>',
+                    '<input type="' + (type || 'text') + '" class="form-control edit-field' + extraClass + '" data-field="' + field + '" value="' + esc(inputValue || '') + '"' + extraAttrs + '>',
+                    '</div>'
+                ].join('');
+            }
+
+            function checkboxBlock(label, field, checked, colClass) {
+                return [
+                    '<div class="' + (colClass || 'col-md-4') + ' mb-3">',
+                    '<label class="form-label">' + label + '</label>',
+                    '<div class="form-control-plaintext view-field">' + yesNo(checked) + '</div>',
+                    '<div class="form-check edit-field">',
+                    '<input type="checkbox" class="form-check-input" id="' + field + '" data-field="' + field + '"' + (checked ? ' checked' : '') + '>',
+                    '<label class="form-check-label" for="' + field + '">نعم</label>',
+                    '</div>',
+                    '</div>'
+                ].join('');
+            }
+
+            // تحديث البيانات المنطقية logicManager
+            function logicManager() {
+                var gender = readNumber('gender');
+                var marital = readNumber('maritalStatus');
+                var provider = readNumber('providerType');
+                var status = getActiveStatus();
+
+                var isSingleStatus = (marital === 1 || marital === 4 || marital === 5); // أعزب/أرمل/مطلق
+                var isSingle = marital === 1 || marital === 0;
+                var isMale = gender === 1;
+                var isFemale = gender === 2;
+                var isMarried = marital === 2;
+                var isPolygamous = marital === 3;
+                var showSpouses = (isMale && (isMarried || isPolygamous)) || (isFemale && isMarried);
+                var cards = getSpouseCards();
+
+                // 1. تحقق من تعارض الحالة الاجتماعية مع الأزواج
+                var alertHost = document.getElementById('alertHost');
+                if (isSingleStatus && cards.length > 0) {
+                    if (!document.getElementById('spouse-warning-msg')) {
+                        alertHost.insertAdjacentHTML('afterbegin',
+                            '<div id="spouse-warning-msg" class="alert alert-warning">ملاحظة: يجب عدم تغيير حالة الاجتماعية لأزواج إذا كانت حالتهم مختلفة عن الحالة الاجتماعية المحددة</div>');
+                    }
+                } else {
+                    var warningMsg = document.getElementById('spouse-warning-msg');
+                    if (warningMsg) warningMsg.remove();
+                }
+
+                // 2. تحديث الحقول المطلوبة
+                toggleFieldRequired('birthDate', true);
+                toggleFieldRequired('fullName', true);
+                toggleFieldRequired('gender', true);
+                toggleFieldRequired('address', true);
+                toggleFieldRequired('maritalStatus', true);
+                toggleFieldRequired('phoneNumber', true);
+                toggleFieldRequired('providerType', true);
+                toggleFieldRequired('financialAccountNumber', true);
+
+                // 3. تحديث الحقول المطلوبة
+                toggleFieldRequired('selectedBank', provider === 1);
+                toggleFieldRequired('selectedWallet', provider === 2);
+                toggleFieldContainer('selectedBank', provider === 1);
+                toggleFieldContainer('selectedWallet', provider === 2);
+
+                // 4. تحديث الحقول المطلوبة
+                toggleFieldRequired('livingChildrenCount', !isSingle && readChecked('hasLivingChildren'));
+                toggleFieldRequired('childrenUnder15Count', !isSingle && readChecked('hasLivingChildren') && readChecked('hasChildrenUnder15'));
+                toggleFieldContainer('livingChildrenCount', !isSingle && readChecked('hasLivingChildren'));
+                toggleFieldContainer('childrenUnder15Count', !isSingle && readChecked('hasLivingChildren') && readChecked('hasChildrenUnder15'));
+
+                if (isSingle) {
+                    setField('hasLivingChildren', false);
+                    setField('hasChildrenUnder15', false);
+                    setField('livingChildrenCount', '');
+                    setField('childrenUnder15Count', '');
+                }
+
+                // 5. تحديث الحقول المطلوبة
+                if (showSpouses && cards.length === 0) {
+                    addSpouse();
+                    cards = getSpouseCards();
+                }
+
+                if (isFemale && cards.length > 1) {
+                    cards.slice(1).forEach(function (card) { card.remove(); });
+                    showAlert('warning', 'الانثى لها زوجة واحد ');
+                    cards = getSpouseCards();
+                }
+
+                document.getElementById('spouseTitle').textContent = isFemale ? 'بيانات الزوج' : 'بيانات الزوجات';
+                document.querySelectorAll('[data-partner-name-label]').forEach(function (label) {
+                    label.firstChild.nodeValue = isFemale ? 'اسم الزوج ' : 'اسم الزوجة ';
+                });
+
+                var btnAddSpouse = document.getElementById('btnAddSpouse');
+                var maxSpouses = getMaxSpouses();
+                if (btnAddSpouse) {
+                    var canAdd = isEditMode && showSpouses && cards.length < maxSpouses;
+                    btnAddSpouse.style.display = canAdd ? 'inline-flex' : 'none';
+                    btnAddSpouse.disabled = !canAdd;
+                }
+
+                getSpouseCards().forEach(function (card) {
+                    card.style.display = showSpouses ? '' : 'none';
+                    card.querySelectorAll('[data-required-spouse]').forEach(function (input) {
+                        input.required = showSpouses;
+                    });
+                    var removeButton = card.querySelector('[data-remove-spouse]');
+                    if (removeButton) removeButton.disabled = false;
+                });
+
+                // 6. الحقول الخاصة بالحالة
+                ['martyrdomDate', 'disappearanceDate', 'arrestDate', 'healthStatusAfterArrest',
+                    'guardianName', 'guardianId', 'guardianPhone', 'lastKnownLocation', 'currentPrisonName']
+                    .forEach(function (field) { toggleFieldRequired(field, false); });
+
+                           if (status === 1) {
+            toggleFieldRequired('martyrdomDate', true);
+            var hasUnder15 = readChecked('hasChildrenUnder15');
+            toggleFieldRequired('guardianName', hasUnder15);
+            toggleFieldRequired('guardianId', hasUnder15);
+            toggleFieldRequired('guardianPhone', hasUnder15);
+            toggleFieldContainer('guardianName', hasUnder15);
+            toggleFieldContainer('guardianId', hasUnder15);
+            toggleFieldContainer('guardianPhone', hasUnder15);
+                } else if (status === 2) {
+                    toggleFieldRequired('disappearanceDate', true);
+                    toggleFieldRequired('lastKnownLocation', true);
+                }else if (status === 3) {
+                    toggleFieldRequired('arrestDate', true);
+                    toggleFieldRequired('currentPrisonName', true);
+                    toggleFieldRequired('healthStatusAfterArrest', true);
+                }
+
+                toggleFieldRequired('displaceLocation', readChecked('isDisplaced'));
+                toggleFieldContainer('displaceLocation', readChecked('isDisplaced'));
+            }
+
+            function bindLogicEvents() {
+                document.querySelectorAll('[data-field], [data-spouse-field]').forEach(function (field) {
+                    if (field.dataset.logicBound === 'true') return;
+                    field.dataset.logicBound = 'true';
+                    field.addEventListener('input', function () {
+                        clearFieldError(field);
+                        logicManager();
+                    });
+                    field.addEventListener('change', function () {
+                     clearFieldError(field);
+                        if (field.dataset.field === 'status') {
+                     onStatusChange();
+                 } else if (field.dataset.field === 'maritalStatus') {
+                  var newMarital = Number(field.value);
+                            var isSingleNew = (newMarital === 1 || newMarital === 4 || newMarital === 5);
+                      var isSingleOld = (Number(readNumber('maritalStatus') || 0));
+
+                    
+                      if (isEditMode) {
+                            if (isSingleNew) {
+                                 // احفظ مسودة قبل الحذف
+                                 maritalDraft = {
+                               spouses: collectSpouses(),
+                                 hasLivingChildren: readChecked('hasLivingChildren'),
+                              livingChildrenCount: readNullableNumber('livingChildrenCount'),
+                              hasChildrenUnder15: readChecked('hasChildrenUnder15'),
+                              childrenUnder15Count: readNullableNumber('childrenUnder15Count'),
+                              guardianName: readNullableString('guardianName'),
+                              guardianId: readNullableString('guardianId'),
+                                guardianPhone: readNullableString('guardianPhone')
+                             };
+                       } else if (maritalDraft) {
+                    // رجّع المسودة
+                          currentCase.spouses = maritalDraft.spouses;
+            currentCase.hasLivingChildren = maritalDraft.hasLivingChildren;
+            currentCase.livingChildrenCount = maritalDraft.livingChildrenCount;
+            currentCase.hasChildrenUnder15 = maritalDraft.hasChildrenUnder15;
+            currentCase.childrenUnder15Count = maritalDraft.childrenUnder15Count;
+            currentCase.guardianName = maritalDraft.guardianName;
+            currentCase.guardianId = maritalDraft.guardianId;
+            currentCase.guardianPhone = maritalDraft.guardianPhone;
+            populate(currentCase);
+            maritalDraft = null;
+                }
+
+                  if (newMarital !== Number(originalCase?.maritalStatus)) {
+            showMaritalWarningIfNeeded(newMarital);
+                             } else {
+                            var warningDiv = document.getElementById('maritalWarning');
+                           if (warningDiv) {
+                                  warningDiv.classList.add('d-none');
+                          warningDiv.innerHTML = '';
+                     }
+                          }
+                         }}
+                         logicManager();
+        });
+            });
+     
+
+                document.querySelectorAll('[data-remove-spouse]').forEach(function (button) {
+                    if (button.dataset.logicBound === 'true') return;
+                    button.dataset.logicBound = 'true';
+                    button.addEventListener('click', function () { removeSpouse(button); });
+                });
+            }
+
+            function triggerEditLogic() {
+                bindLogicEvents();
+                document.querySelectorAll('[data-field]').forEach(function (field) {
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                initFlatpickr('.edit-field[type="date"]');
+                logicManager();
+            }
+
+            function initFlatpickr(selectorOrElement) {
+                if (!window.flatpickr || !selectorOrElement) return;
+                var elements = typeof selectorOrElement === 'string'
+                    ? document.querySelectorAll(selectorOrElement)
+                    : [selectorOrElement];
+
+                elements.forEach(function (element) {
+                    if (!element || element.dataset.flatpickrReady === 'true') return;
+                    flatpickr(element, {
+                        altInput: true,
+                        altFormat: 'd/m/Y',
+                        dateFormat: 'Y-m-d',
+                        allowInput: true,
+                        maxDate: 'today'
+                    });
+                    element.dataset.flatpickrReady = 'true';
+                });
+            }
+
+            function validateEditForm() {
+                // 1. تحقق من تعارة الحالة الاجتماعية مع الأزواج
+                var marital = readNumber('maritalStatus');
+                var cards = getSpouseCards();
+                var isSingleStatus = (marital === 1 || marital === 4 || marital === 5);
+
+                if (isSingleStatus && cards.length > 0) {
+                    showAlert('danger', 'لا يمكن الإبقاء على بيانات الأزواج عندما تكون الحالة الاجتماعية (أعزب / مطلق / أرمل). يرجى إزالة بطاقات الأزواج أولاً قبل الحفظ');
+                    return false;
+                }
+
+                if ((marital === 2 || marital === 3) && cards.length === 0) {
+                    showAlert('danger', 'يجب إضافة بيانات الزوجة/الزوجات لحفظ الحالة');
+                    return false;
+                }
+
+                // 2. تحقق من الحقول المطلوبة
+                var firstInvalid = null;
+                document.querySelectorAll('.input-error').forEach(function (field) { clearFieldError(field); });
+
+                var fields = Array.from(document.querySelectorAll('[data-field], [data-spouse-field]'))
+                    .filter(function (field) {
+                        return isEditMode && isVisible(field) && !field.disabled;
+                    });
+
+                fields.forEach(function (field) {
+                    var value = field.type === 'checkbox' ? field.checked : (field.value || '').trim();
+
+                    if (field.required && !value) {
+                        markInvalid(field, 'يجب أن يكون هذا الحقل موجود');
+                        firstInvalid = firstInvalid || field;
+                        return;
+                    }
+
+                    if ((field.dataset.field === 'nationalId' || field.dataset.spouseField === 'spouseNationalId' || field.dataset.field === 'guardianId') && value && !nationalIdRegex.test(value)) {
+                        markInvalid(field, 'يجب أن يكون رقم الهوية 9 أرقام ويبدأ بصفر');
+                        firstInvalid = firstInvalid || field;
+                        return;
+                    }
+
+                    if ((field.dataset.field === 'phoneNumber' || field.dataset.field === 'phoneNumber2' || field.dataset.field === 'guardianPhone') && value && !mobileRegex.test(value)) {
+                        markInvalid(field, 'يجب أن يكون رقم الهاتف 10 أرقام ويبدأ بـ 059 أو 056');
+                        firstInvalid = firstInvalid || field;
+                    }
+                });
+
+                var gender = readNumber('gender');
+                if (gender === 2 && getSpouseCards().length > 1) {
+                    showAlert('danger', 'يجب حفظ أثر زوج واحد فقط للأنثى');
+                    firstInvalid = firstInvalid || document.getElementById('btnAddSpouse');
+                }
+
+                if (firstInvalid) {
+                    firstInvalid.focus?.({ preventScroll: false });
+                    firstInvalid.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+
+                return true;
+            }
+        function toggleFieldRequired(name, required) {
+            var field = document.querySelector('[data-field="' + name + '"]');
+            if (!field) return;
+
+            if (!required) {
+                field.required = false;
+                clearFieldError(field); // تم إزالة أسطر مسح الـ value من هنا نهائياً
+            } else {
+                field.required = true;
+            }
+
+            var label = field.closest('.mb-3')?.querySelector('.form-label');
+            if (!label) return;
+
+            var star = label.querySelector('.required-star');
+
+            if (required) {
+                if (!star) {
+                    label.insertAdjacentHTML('beforeend', ' <span class="text-danger required-star">*</span>');
+                }
+            } else {
+                if (star) star.remove();
+            }
+        }
+
+        function toggleFieldContainer(name, show) {
+            var field = document.querySelector('[data-field="' + name + '"]');
+            var container = field ? field.closest('.mb-3') : null;
+
+            if (container) {
+                container.style.display = show ? '' : 'none';
+            }
+
+            // التعديل: نقوم بتفريغ القيمة وإلغاء الإلزامية فقط وحصرياً إذا تم إخفاء الحقل بالكامل عن الشاشة
+            if (!show && field) {
+                field.required = false;
+
+                if (field.type === 'checkbox') {
+                    field.checked = false;
+                } else if (field.tagName === 'SELECT') {
+                    field.selectedIndex = 0;
+                } else {
+                    field.value = ''; // هنا يتم مسح النص بأمان لأن الحقل اختفى
+                }
+
+                clearFieldError(field);
+            }
+        }
+
+            function isVisible(element) {
+                return !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length);
+            }
+
+            function markInvalid(field, message) {
+                field.classList.add('input-error');
+                var oldMessage = field.parentElement?.querySelector('.field-error-msg');
+                if (oldMessage) oldMessage.remove();
+                var error = document.createElement('span');
+                error.className = 'field-error-msg';
+                error.textContent = message;
+                field.parentElement?.appendChild(error);
+            }
+
+            function clearFieldError(field) {
+                if (!field) return;
+                field.classList.remove('input-error');
+                var oldMessage = field.parentElement?.querySelector('.field-error-msg');
+                if (oldMessage) oldMessage.remove();
+            }
+
+            function setEditMode(enabled) {
+                isEditMode = enabled;
+                document.getElementById('caseForm').classList.toggle('edit-mode', enabled);
+                document.getElementById('caseForm').classList.toggle('view-mode', !enabled);
+                var caseHeader = document.getElementById('caseHeader');
+                if (caseHeader) {
+                    caseHeader.classList.toggle('edit-mode', enabled);
+                    caseHeader.classList.toggle('view-mode', !enabled);
+                }
+                triggerEditLogic();
+            }
+
+            function setStatusBadge(status) {
+                var badge = document.getElementById('caseStatusBadge');
+                badge.textContent = mapText(statusText, status);
+                badge.className = 'badge ' + (Number(status) === 1 ? 'badge-danger' : Number(status) === 2 ? 'badge-warning' : Number(status) === 3 ? 'badge-info' : 'badge-secondary');
+            }
+
+            function setText(id, value) {
+                document.getElementById(id).textContent = value || '-';
+            }
+
+            function setView(name, value) {
+                var element = document.querySelector('[data-view="' + name + '"]');
+                if (element) element.textContent = value === null || value === undefined || value === '' ? '-' : value;
+            }
+
+            function setField(name, value) {
+                var element = document.querySelector('[data-field="' + name + '"]');
+                if (!element) return;
+                if (element.type === 'checkbox') {
+                    element.checked = Boolean(value);
+                    return;
+                }
+                element.value = value === null || value === undefined ? '' : value;
+            }
+
+            function readString(name) {
+                return (document.querySelector('[data-field="' + name + '"]')?.value || '').trim();
+            }
+
+            function readNullableString(name) {
+                var value = readString(name);
+                return value || null;
+            }
+
+            function readNumber(name) {
+                return Number(readString(name)) || 0;
+            }
+
+            function readNullableNumber(name) {
+                var value = readString(name);
+                return value === '' ? null : Number(value);
+            }
+
+            function readNullableDate(name) {
+                return readString(name) || null;
+            }
+
+            function readChecked(name) {
+                return Boolean(document.querySelector('[data-field="' + name + '"]')?.checked);
+            }
+
+            function readSpouse(card, field) {
+                return (card.querySelector('[data-spouse-field="' + field + '"]')?.value || '').trim();
+            }
+
+            function yesNo(value) {
+                return value ? 'نعم' : 'لا';
+            }
+
+            function mapText(map, value) {
+                return map[value] || '-';
+            }
+
+            function toDateInput(value) {
+                return value ? String(value).slice(0, 10) : '';
+            }
+
+            function formatDate(value) {
+                if (!value) return '-';
+                var parts = String(value).slice(0, 10).split('-');
+                return parts.length === 3 ? parts[0] + '/' + parts[1] + '/' + parts[2] : value;
+            }
+
+            function formatErrors(result) {
+                if (!result) return 'فشل تحميل بيانات الحالة';
+                if (result.message) return result.message;
+                if (Array.isArray(result.errors)) return result.errors.join(' ');
+
+                if (typeof result.errors === 'object') {
+                    var messages = [];
+                    Object.keys(result.errors).forEach(function (key) {
+                        var value = result.errors[key];
+                        if (Array.isArray(value)) messages.push.apply(messages, value);
+                        else if (value) messages.push(value);
+                    });
+                    if (messages.length) return messages.join('<br>');
+                }
+
+                return 'فشل تحميل بيانات الحالة';
+            }
+
+            function showAlert(type, message) {
+                document.getElementById('alertHost').innerHTML =
+                    '<div class="alert alert-' + type + '" role="alert">' + esc(message) + '</div>';
+            }
+
+            function esc(value) {
+                return String(value === null || value === undefined ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+        }());
+    </script>
+</body>
+</html>  

@@ -55,7 +55,7 @@ namespace VictimStatistics.ViewModels
         [Required(ErrorMessage = "الحالة الاجتماعية  مطلوب")]
         [Range(1, int.MaxValue, ErrorMessage = "اختر الحالة الاجتماعية")]
         public SocialStatus MaritalStatus { get; set; } = SocialStatus.None; // القيمة الافتراضية
-        public List<SpouseInputModelMartyr> Spouses { get; set; } = new List<SpouseInputModelMartyr>(); // الزوجات ديناميكياً
+        public List<FamilySpouse> Spouses { get; set; } = new List<FamilySpouse>();
 
         // أضف هذه الحقول الآن لحل المشكلة:
         //public bool HasChildren { get; set; }
@@ -83,16 +83,5 @@ namespace VictimStatistics.ViewModels
 
 
   
-    }
-    public class SpouseInputModelMartyr
-    {
-        public string? Name { get; set; } 
-        public string? NationalId { get; set; } 
-
-        [DataType(DataType.Date)]
-        [Display(Name = "تاريخ عقد الزواج")]
-        public DateTime? MarriageDate { get; set; } // جعلناه Nullable لمرونة الإدخال
-    
-    
     }
 }

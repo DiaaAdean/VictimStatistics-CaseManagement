@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <style>
         *, *::before, *::after {
@@ -16,6 +18,7 @@
             margin: 0;
             padding: 0;
         }
+
 
         body {
             font-family: 'Cairo', sans-serif;
@@ -495,6 +498,11 @@
                         <input asp-for="PhoneNumber" class="rm-input phone-val" required maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
                         <span asp-validation-for="PhoneNumber" class="field-error-msg"></span>
                     </div>
+                    <div>
+                        <label class="rm-lbl"> رقم جوال بديل  <span class="rm-star"></span></label>
+                        <input asp-for="PhoneNumber2" class="rm-input phone-val" maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
+                        <span asp-validation-for="PhoneNumber2" class="field-error-msg"></span>
+                    </div>
 
                     <div>
                         <label class="rm-lbl">الجنس <span class="rm-star">*</span></label>
@@ -522,12 +530,17 @@
                         <span asp-validation-for="MaritalStatus" class="field-error-msg"></span>
                     </div>
 
-                    <div>
-                        <label class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
-                        <!-- FIX: removed incorrect default value (DateTime.Now is wrong for BirthDate) -->
-                        <input asp-for="BirthDate" type="date" class="rm-input" required />
-                        <span asp-validation-for="BirthDate" class="field-error-msg"></span>
-                    </div>
+                  
+
+                        <div>
+                            <label class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
+                            <input asp-for="BirthDate"
+                                   type="text"
+                                   class="rm-input date-input"
+                                   placeholder="dd/MM/yyyy"
+                                   required />
+                            <span asp-validation-for="BirthDate" class="field-error-msg"></span>
+                 
 
                 </div>
             </div>
@@ -547,7 +560,11 @@
                 <div class="rm-grid rm-grid-3">
                     <div>
                         <label class="rm-lbl">تاريخ الاستشهاد <span class="rm-star">*</span></label>
-                        <input asp-for="MartyrdomDate" type="date" class="rm-input" required " />
+                        <input asp-for="MartyrdomDate" type="text"
+                               class="rm-input date-input"
+                               placeholder="dd/MM/yyyy" required   />
+                     
+
                         <span asp-validation-for="MartyrdomDate" class="field-error-msg"></span>
                     </div>
                 </div>
@@ -797,7 +814,17 @@
 
 @section Scripts {
     <script>
-
+        // دالة مخصصة لتهيئة الـ Flatpickr على أي عنصر منعاً لتكرار الكود
+        // دالة مخصصة لتهيئة الـ Flatpickr بشكل سليم يمنع تعارض التواريخ مع السيرفر
+        function initFlatpickr(selectorOrElement) {
+            flatpickr(selectorOrElement, {
+                altInput: true,         // يطلب من المكتبة إنشاء حقل مرئي وهمي للمستخدم وإخفاء الأصلي
+                altFormat: "d/m/Y",     // الصيغة التي تظهر للمستخدم في الشاشة (مثل 15/05/2026)
+                dateFormat: "Y-m-d",    // الصيغة الحقيقية القياسية التي تُرسل لخلفية ASP.NET (مثل 2026-05-15)
+                allowInput: true,       // السماح بالكتابة اليدوية داخل الحقل
+                maxDate: "today"        // منع اختيار تواريخ مستقبلية
+            });
+        }
         // ==========================
         // التحقق من صحة البيانات
         // ==========================
@@ -830,6 +857,28 @@
         function logicManager() {
             var gender = parseInt(document.getElementById('genderSelector')?.value || 0);
             var marital = parseInt(document.getElementById('maritalStatusSelector')?.value || 0);
+                var maritalElem =document.getElementById('maritalStatusSelector');
+
+                        var polygamousOption = maritalElem ? maritalElem.querySelector('option[value="3"]') : null;
+                                if (gender === 2) {
+
+            if (polygamousOption) {
+                polygamousOption.disabled = true;
+                polygamousOption.style.display = 'none';
+            }
+
+            if (marital === 3) {
+                maritalElem.value = "";
+                marital = 0;
+            }
+        }
+        else {
+
+            if (polygamousOption) {
+                polygamousOption.disabled = false;
+                polygamousOption.style.display = '';
+            }
+        }
 
             // [تحديث] جمع كل عناصر الأبناء والوصي في الأعلى لضمان إمكانية استخدامها في أي مكان بالدالة
             var childrenSection = document.getElementById('childrenSection');
@@ -957,15 +1006,19 @@
             var container = document.getElementById('spousesContainer');
             var idx = container.querySelectorAll('.rm-spouse-entry').length;
 
-            if (idx >= 4) {
-                alert('الحد الأقصى 4 زوجات');
-                return;
-            }
+            if (gender === "2" && idx >= 1) {
+            alert('لا يمكن إضافة أكثر من زوج واحد');
+            return;
+        }
+
+        if (gender === "1" && idx >= 4) {
+            alert('الحد الأقصى 4 زوجات');
+            return;
+        }
 
             var gender = document.getElementById('genderSelector').value;
-            var lbl = gender === "0" ? "الزوجة" : "الزوج";
+            var lbl = gender === "2" ? "الزوج" : "الزوجة";
 
-            // بدون required ثابت — تُدار من logicManager
             var html =
                 `<div class="rm-spouse-entry rm-fade">
                     <button type="button" class="rm-remove-btn" onclick="removeSpouse(this)">
@@ -974,14 +1027,14 @@
                     <div class="rm-grid rm-grid-3" style="padding-left:38px;">
                         <div>
                             <label class="rm-lbl">اسم ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].Name"
+                            <input name="Spouses[${idx}].SpouseName"
                                    class="rm-input"
                                    data-required-spouse
                                    placeholder="الاسم الرباعي" />
                         </div>
                         <div>
                             <label class="rm-lbl">هوية ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].NationalId"
+                            <input name="Spouses[${idx}].SpouseNationalId"
                                    class="rm-input id-val"
                                    data-required-spouse
                                    maxlength="9"
@@ -991,15 +1044,22 @@
                         </div>
                         <div>
                             <label class="rm-lbl">تاريخ الزواج <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].MarriageDate"
-                                   type="date"
-                                   class="rm-input"
+                            <input name="Spouses[${idx}].MarriageContractDate"
+                                     type="text"
+                                   class="rm-input spouse-date"
+                                   placeholder="dd/MM/yyyy"
                                    data-required-spouse />
                         </div>
                     </div>
                 </div>`;
 
             container.insertAdjacentHTML('beforeend', html);
+
+            // تشغيل الـ Flatpickr على العنصر الجديد فوراً بعد إنشائه
+            var newSpouse = container.lastElementChild;
+            newSpouse.querySelectorAll(".spouse-date").forEach(function(el) {
+                initFlatpickr(el);
+            });
 
             // ربط أحداث التنظيف على الحقول الجديدة
             container.querySelectorAll('.rm-spouse-entry:last-child .rm-input')
@@ -1019,11 +1079,16 @@
             var gender = document.getElementById('genderSelector').value;
             var total  = document.querySelectorAll('.rm-spouse-entry').length;
 
-            // FIX: منع حذف الزوج الوحيد إذا كان الجنس أنثى (زوج واحد إلزامي)
-            if (gender === "1" && total === 1) {
-                alert('يجب وجود زوج واحد على الأقل');
-                return;
-            }
+               if (gender === "1" && total === 1) {
+            alert('يجب وجود زوجة واحدة على الأقل');
+            return;
+        }
+
+        if (gender === "2" && total === 1) {
+            alert('يجب وجود زوج واحد على الأقل');
+            return;
+        }
+
 
             btn.closest('.rm-spouse-entry').remove();
 
@@ -1199,15 +1264,17 @@
         }
 
         // ==========================
-        // تهيئة الصفحة
-        // ==========================
+         // تهيئة الصفحة عند التحميل
+         // ==========================
 
-        window.onload = function () {
-            restoreSpouses();
-            logicManager();
-            toggleDisplacement();
-            document.getElementById('providerSelector').dispatchEvent(new Event('change'));
-        };
+         window.onload = function () {
+             // تشغيل التقويم للحقول الأساسية الثابتة في الصفحة أولاً
+             initFlatpickr(".date-input");
 
+             restoreSpouses();
+             logicManager();
+             toggleDisplacement();
+             document.getElementById('providerSelector').dispatchEvent(new Event('change'));
+         };
     </script>
 }
