@@ -9,18 +9,27 @@ namespace VictimStatistics.Controllers
     {
 
         private readonly IMissingService _missingService;
+        private readonly IVictimService _victimService;
 
-        public MissingController(IMissingService missingService)
+        public MissingController(IMissingService missingService, IVictimService victimService)
         {
             _missingService = missingService;
+            _victimService = victimService;
         }
         [HttpGet]
-        public IActionResult CreateMissing(string id)
+        public IActionResult CreateMissing(string? id = null)
         {
-            if (string.IsNullOrEmpty(id)) return RedirectToAction("CheckIdentity", "Register");
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                TempData[RegisterController.NationalIdTempDataKey] = LocalizedDigits.ToAscii(id);
+                return RedirectToAction(nameof(CreateMissing));
+            }
+
+            var nationalId = TempData[RegisterController.NationalIdTempDataKey] as string;
+            if (string.IsNullOrEmpty(nationalId)) return RedirectToAction("CheckIdentity", "Register");
             var vm = new MissingViewModel
             {
-                NationalId = id,
+                NationalId = nationalId,
 
 
             };
@@ -49,7 +58,17 @@ namespace VictimStatistics.Controllers
 
             try
             {
+                if (!_victimService.CheckIdentityInCivilRegistry(model.NationalId))
+                {
+                    ModelState.AddModelError(nameof(model.NationalId), "رقم الهوية غير موجود في السجل المدني.");
+                    return View("CreateMissing", model);
+                }
 
+                if (_victimService.IsAlreadyRegistered(model.NationalId))
+                {
+                    ModelState.AddModelError(nameof(model.NationalId), "هذا الشخص مسجل مسبقاً في النظام.");
+                    return View("CreateMissing", model);
+                }
 
                 var result = _missingService.SaveMissingData(model);
 

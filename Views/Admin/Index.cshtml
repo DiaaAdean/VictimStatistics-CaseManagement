@@ -9,10 +9,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] – نظام إحصائيات الضحايا</title>
-    @Html.AntiForgeryToken()
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css"
+          integrity="sha384-1LVbHsS+hbmr6S9bFoJvcMl+apud9TelO3PJuRW4IUXZyM5Tj5qqMfELsh9R6uG/" crossorigin="anonymous" />
     <style>
         /* ═══════════════════════════════════════════════════════
            VARIABLES
@@ -725,6 +723,16 @@
             color: var(--muted);
         }
 
+        .admin-flash {
+            margin: 0 0 1rem;
+            padding: 12px 16px;
+            border: 1px solid rgba(15,110,86,0.2);
+            border-radius: 8px;
+            background: var(--pri-lite);
+            color: var(--pri-dark);
+            font-weight: 700;
+        }
+
             .act-btn:hover {
                 background: var(--bg);
                 color: var(--text);
@@ -1112,7 +1120,9 @@
     </style>
 </head>
 <body>
-
+    <form id="antiForgeryForm" method="post" hidden>
+        @Html.AntiForgeryToken()
+    </form>
     <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
     <aside id="sidebar">
         <div class="sb-logo">
@@ -1165,6 +1175,10 @@
 
     <!-- ═══════════════════ MAIN ═══════════════════ -->
     <main id="main">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="admin-flash" role="status">@successMessage</div>
+        }
 
         <!-- ════════════════ SECTION 1: DASHBOARD ════════════════ -->
         <section id="sec-dashboard" class="section active">
@@ -1235,15 +1249,15 @@
             <!-- Filters -->
             <div class="filter-bar">
                 <div class="filter-group">
-                    <label>الاسم الرباعي</label>
-                    <input type="text" id="filterName" placeholder="ابحث بالاسم..." />
+                    <label for="filterName">الاسم الرباعي</label>
+                    <input type="text" id="filterName" aria-label="الاسم الرباعي" placeholder="ابحث بالاسم..." />
                 </div>
                 <div class="filter-group">
-                    <label>رقم الهوية</label>
-                    <input type="text" id="filterId" placeholder="ابحث برقم الهوية..." maxlength="9" />
+                    <label for="filterId">رقم الهوية</label>
+                    <input type="text" id="filterId" inputmode="numeric" autocomplete="off" placeholder="ابحث برقم الهوية..." maxlength="9" />
                 </div>
                 <div class="filter-group" style="max-width:180px">
-                    <label>نوع الحالة</label>
+                    <label for="filterType">نوع الحالة</label>
                     <select id="filterType">
                         <option value="">الكل</option>
                         <option value="Martyr">شهيد</option>
@@ -1266,7 +1280,7 @@
 
                 <div style="overflow-x:auto; position:relative;">
                     <!-- Spinner Overlay -->
-                    <div id="tableLoader">
+                    <div id="tableLoader" role="status" aria-live="polite">
                         <div class="spinner"></div>
                         <span style="font-size:12px;color:var(--muted)">جاري التحميل...</span>
                     </div>
@@ -1284,7 +1298,7 @@
                                 <th>الإجراءات</th>
                             </tr>
                         </thead>
-                        <tbody id="casesBody">
+                        <tbody id="casesBody" aria-live="polite">
                             <tr>
                                 <td colspan="8" class="empty-state">
                                     <i class="ti ti-database-off"></i>
@@ -1352,11 +1366,19 @@
     </main>
 
     <!-- ═══════════════════ DELETE MODAL ═══════════════════ -->
-    <div id="deleteModal">
+    <dialog id="caseDetailsDialog" aria-labelledby="caseDetailsTitle"
+            style="border:0;border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:24px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.25)">
+        <h2 id="caseDetailsTitle">تفاصيل الحالة</h2>
+        <dl id="caseDetailsFields" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0"></dl>
+        <button type="button" class="btn-cancel" onclick="document.getElementById('caseDetailsDialog').close()">إغلاق</button>
+    </dialog>
+
+    <div id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
         <div class="modal-box">
             <div class="modal-icon"><i class="ti ti-trash-x"></i></div>
-            <h2>تأكيد الحذف</h2>
+            <h2 id="deleteModalTitle">تأكيد الحذف</h2>
             <p id="modalMsg">هل أنت متأكد من حذف هذه الحالة نهائياً؟<br>لا يمكن التراجع عن هذا الإجراء.</p>
+            <p id="deleteError" role="alert" style="display:none;color:var(--red)"></p>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeDeleteModal()">إلغاء</button>
                 <button class="btn-confirm-delete" id="btnConfirmDelete" onclick="confirmDelete()">
@@ -1367,7 +1389,9 @@
     </div>
 
     <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/normalize-localized-digits.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+            integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
     <script>
         (function () {
             'use strict';
@@ -1541,25 +1565,76 @@
                     // تأخير 400ms لإظهار حالة التحميل
                     await new Promise(function (r) { setTimeout(r, 400); });
 
-                    var url = '/Admin/GetCases?page=' + page +
-                              '&name=' + encodeURIComponent(name) +
-                              '&id='   + encodeURIComponent(id) +
-                              '&type=' + encodeURIComponent(type);
-
-                    var res  = await fetch(url);
-                    var data = await res.json();
+                    var res = await fetch('/Admin/GetCases', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'RequestVerificationToken': csrfToken
+                        },
+                        body: new URLSearchParams({ page: page, name: name, id: id, type: type })
+                    });
+                    var data = await readAjaxJson(res);
+                    if (!Array.isArray(data.cases)
+                        || !Number.isInteger(data.currentPage)
+                        || !Number.isInteger(data.totalPages)
+                        || !Number.isInteger(data.totalCount)) {
+                        throw { kind: 'server' };
+                    }
 
                     casesLoaded = true;
                     renderRows(data.cases);
                     renderPagination(data.currentPage, data.totalPages, data.totalCount);
 
-                } catch (e) {
-                    document.getElementById('casesBody').innerHTML =
-                        '<tr><td colspan="8" class="empty-state"><i class="ti ti-wifi-off"></i>خطأ في جلب البيانات. يرجى المحاولة مجدداً.</td></tr>';
+                } catch (error) {
+                    showCasesMessage(getAjaxErrorMessage(error), 'ti-wifi-off');
                 } finally {
                     loader.style.display = 'none';
                 }
             };
+
+            async function readAjaxJson(response) {
+                if (response.status === 401) throw { kind: 'unauthorized' };
+                if (response.status === 403) throw { kind: 'forbidden' };
+                if (!response.ok) throw { kind: 'server' };
+                if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+                    throw { kind: 'server' };
+                }
+
+                try {
+                    var data = await response.json();
+                    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                        throw new Error('Invalid response shape');
+                    }
+                    return data;
+                } catch {
+                    throw { kind: 'server' };
+                }
+            }
+
+            function getAjaxErrorMessage(error) {
+                if (error && error.kind === 'unauthorized') return 'انتهت الجلسة أو يلزم تسجيل الدخول مجدداً.';
+                if (error && error.kind === 'forbidden') return 'ليس لديك صلاحية لتنفيذ هذا الطلب.';
+                if (error && error.kind === 'server') return 'تعذر إكمال الطلب بسبب خطأ في الخادم. حاول لاحقاً.';
+                return 'تعذر الاتصال بالخادم. تحقق من الاتصال وحاول مجدداً.';
+            }
+
+            function showCasesMessage(message, iconName) {
+                var tbody = document.getElementById('casesBody');
+                while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+                var row = document.createElement('tr');
+                var cell = document.createElement('td');
+                cell.colSpan = 8;
+                cell.className = 'empty-state';
+                var icon = document.createElement('i');
+                icon.className = 'ti ' + iconName;
+                icon.setAttribute('aria-hidden', 'true');
+                cell.appendChild(icon);
+                cell.appendChild(document.createTextNode(message));
+                row.appendChild(cell);
+                tbody.appendChild(row);
+            }
 
             function renderRows(cases) {
                 var tbody = document.getElementById('casesBody');
@@ -1569,24 +1644,116 @@
                     return;
                 }
 
-                var html = '';
+                while (tbody.firstChild) {
+                    tbody.removeChild(tbody.firstChild);
+                }
+
                 cases.forEach(function (c) {
-                    html += '<tr>';
-                    html += '<td style="font-weight:600;font-size:12.5px;color:var(--muted)">' + c.nationalId + '</td>';
-                    html += '<td>' + c.fullName + '</td>';
-                    html += '<td>' + c.gender + '</td>';
-                    html += '<td><span class="badge badge-' + c.caseTypeKey + '">' + c.caseType + '</span></td>';
-                    html += '<td>' + c.address + '</td>';
-                    html += '<td>' + c.maritalStatus + '</td>';
-                    html += '<td style="color:var(--muted);font-size:12px">' + c.recordedAt + '</td>';
-                    html += '<td><div class="act-btns">';
-                    html += '<button class="act-btn" title="تفاصيل"><i class="ti ti-eye"></i> تفاصيل</button>';
-                    html += '<button class="act-btn delete" title="حذف" onclick="openDeleteModal(\'' + c.nationalId + '\', \'' + escHtml(c.fullName) + '\')"><i class="ti ti-trash"></i> حذف</button>';
-                    html += '</div></td>';
-                    html += '</tr>';
+                    var row = document.createElement('tr');
+                    var nationalIdCell = appendTextCell(row, c.nationalId);
+                    nationalIdCell.style.cssText = 'font-weight:600;font-size:12.5px;color:var(--muted)';
+                    appendTextCell(row, c.fullName);
+                    appendTextCell(row, c.gender);
+
+                    var caseTypeCell = document.createElement('td');
+                    var badge = document.createElement('span');
+                    var badgeClass = c.caseTypeKey === 'Martyr' || c.caseTypeKey === 'Missing' || c.caseTypeKey === 'Prisoner'
+                        ? 'badge-' + c.caseTypeKey
+                        : '';
+                    badge.className = badgeClass ? 'badge ' + badgeClass : 'badge';
+                    badge.textContent = textValue(c.caseType);
+                    caseTypeCell.appendChild(badge);
+                    row.appendChild(caseTypeCell);
+
+                    appendTextCell(row, c.address);
+                    appendTextCell(row, c.maritalStatus);
+
+                    var recordedAtCell = appendTextCell(row, c.recordedAt);
+                    recordedAtCell.style.cssText = 'color:var(--muted);font-size:12px';
+
+                    var actionsCell = document.createElement('td');
+                    var actions = document.createElement('div');
+                    actions.className = 'act-btns';
+                    var detailsButton = createActionButton('act-btn', 'تفاصيل', 'ti-eye', ' تفاصيل');
+                    detailsButton.setAttribute('aria-label', 'عرض تفاصيل ' + textValue(c.fullName));
+                    detailsButton.addEventListener('click', function () {
+                        showCaseDetails(c);
+                    });
+                    actions.appendChild(detailsButton);
+
+                    var editRoutes = {
+                        Martyr: '/Admin/Edit/Martyr/',
+                        Missing: '/Admin/Edit/Missing/',
+                        Prisoner: '/Admin/Edit/Prisoner/'
+                    };
+                    var editButton = createActionButton('act-btn', 'تعديل', 'ti-edit', ' تعديل');
+                    editButton.disabled = !Number.isInteger(c.victimId) || c.victimId < 1 || !editRoutes[c.caseTypeKey];
+                    editButton.setAttribute('aria-label', 'تعديل ' + textValue(c.fullName));
+                    editButton.addEventListener('click', function () {
+                        if (!editButton.disabled) {
+                            window.location.assign(editRoutes[c.caseTypeKey] + encodeURIComponent(c.victimId));
+                        }
+                    });
+                    actions.appendChild(editButton);
+
+                    var deleteButton = createActionButton('act-btn delete', 'حذف', 'ti-trash', ' حذف');
+                    deleteButton.addEventListener('click', function () {
+                        window.openDeleteModal(c.nationalId, c.fullName);
+                    });
+                    actions.appendChild(deleteButton);
+                    actionsCell.appendChild(actions);
+                    row.appendChild(actionsCell);
+                    tbody.appendChild(row);
+                });
+            }
+
+            function textValue(value) {
+                return value == null ? '' : String(value);
+            }
+
+            function appendTextCell(row, value) {
+                var cell = document.createElement('td');
+                cell.textContent = textValue(value);
+                row.appendChild(cell);
+                return cell;
+            }
+
+            function createActionButton(className, title, iconName, label) {
+                var button = document.createElement('button');
+                button.className = className;
+                button.type = 'button';
+                button.title = title;
+
+                var icon = document.createElement('i');
+                icon.className = 'ti ' + iconName;
+                icon.setAttribute('aria-hidden', 'true');
+                button.appendChild(icon);
+                button.appendChild(document.createTextNode(label));
+                return button;
+            }
+
+            function showCaseDetails(caseRow) {
+                var fields = document.getElementById('caseDetailsFields');
+                while (fields.firstChild) fields.removeChild(fields.firstChild);
+
+                [
+                    ['رقم الهوية', caseRow.nationalId],
+                    ['الاسم الرباعي', caseRow.fullName],
+                    ['الجنس', caseRow.gender],
+                    ['نوع الحالة', caseRow.caseType],
+                    ['منطقة السكن', caseRow.address],
+                    ['الحالة الاجتماعية', caseRow.maritalStatus],
+                    ['تاريخ التسجيل', caseRow.recordedAt]
+                ].forEach(function (item) {
+                    var term = document.createElement('dt');
+                    term.textContent = item[0];
+                    var value = document.createElement('dd');
+                    value.textContent = textValue(item[1]);
+                    fields.appendChild(term);
+                    fields.appendChild(value);
                 });
 
-                tbody.innerHTML = html;
+                document.getElementById('caseDetailsDialog').showModal();
             }
 
             function renderPagination(page, totalPages, totalCount) {
@@ -1627,9 +1794,25 @@
 
             window.openDeleteModal = function (nationalId, name) {
                 pendingDeleteId = nationalId;
-                document.getElementById('modalMsg').innerHTML =
-                    'هل أنت متأكد من حذف حالة <strong>' + escHtml(name) + '</strong> نهائياً؟<br>' +
-                    '<span style="font-size:12px;color:var(--red)">لا يمكن التراجع عن هذا الإجراء.</span>';
+                var deleteError = document.getElementById('deleteError');
+                deleteError.textContent = '';
+                deleteError.style.display = 'none';
+                var message = document.getElementById('modalMsg');
+                while (message.firstChild) {
+                    message.removeChild(message.firstChild);
+                }
+
+                message.appendChild(document.createTextNode('هل أنت متأكد من حذف حالة '));
+                var nameElement = document.createElement('strong');
+                nameElement.textContent = textValue(name);
+                message.appendChild(nameElement);
+                message.appendChild(document.createTextNode(' نهائياً؟'));
+                message.appendChild(document.createElement('br'));
+
+                var warning = document.createElement('span');
+                warning.style.cssText = 'font-size:12px;color:var(--red)';
+                warning.textContent = 'لا يمكن التراجع عن هذا الإجراء.';
+                message.appendChild(warning);
                 document.getElementById('deleteModal').classList.add('open');
             };
 
@@ -1650,20 +1833,27 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
                             'RequestVerificationToken': csrfToken
                         },
                         body: JSON.stringify({ nationalId: pendingDeleteId })
                     });
-                    var data = await res.json();
+                    var data = await readAjaxJson(res);
+                    if (typeof data.success !== 'boolean') throw { kind: 'server' };
 
-                    if (data.success) {
+                    if (data && data.success === true) {
                         closeDeleteModal();
                         loadCases(currentPage);
                     } else {
-                        alert('خطأ: ' + data.message);
+                        var deleteError = document.getElementById('deleteError');
+                        deleteError.textContent = 'تعذر حذف الحالة. حاول مجدداً.';
+                        deleteError.style.display = 'block';
                     }
-                } catch {
-                    alert('حدث خطأ في الاتصال. يرجى المحاولة مجدداً.');
+                } catch (error) {
+                    var deleteError = document.getElementById('deleteError');
+                    deleteError.textContent = getAjaxErrorMessage(error);
+                    deleteError.style.display = 'block';
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = '<i class="ti ti-trash"></i> حذف نهائياً';
@@ -1676,16 +1866,6 @@
                     if (e.key === 'Enter') loadCases(1);
                 });
             });
-
-            // Helper – escape HTML للقيم التي تُحقن في innerHTML
-            function escHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
 
         }());
     </script>

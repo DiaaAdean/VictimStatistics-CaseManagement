@@ -1,0 +1,227 @@
+﻿@model VictimStatistics.ViewModels.AdminEditVictimViewModel
+@using VictimStatistics.Models
+@{
+    Layout = null;
+    ViewData["Title"] = $"تعديل بيانات {ViewData["EditType"]}";
+    var victimId = (int)ViewData["VictimId"]!;
+    var editStatus = (string)ViewData["EditStatus"]!;
+    var saveAction = (string)ViewData["SaveAction"]!;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – نظام إحصائيات الضحايا</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css"
+          integrity="sha384-1LVbHsS+hbmr6S9bFoJvcMl+apud9TelO3PJuRW4IUXZyM5Tj5qqMfELsh9R6uG/" crossorigin="anonymous" />
+    <style>
+        :root { color-scheme: light; font-family: Tahoma, Arial, sans-serif; color: #1c1c1c; background: #f2f5f4; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 2rem 1rem; }
+        main { max-width: 1000px; margin: auto; }
+        header, .panel { background: #fff; border: 1px solid #e4e9e7; border-radius: 12px; }
+        header { padding: 1.25rem 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        h1 { margin: 0; font-size: 1.35rem; }
+        .panel { padding: 1.5rem; }
+        .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .field { display: flex; flex-direction: column; gap: .35rem; }
+        .field.full { grid-column: 1 / -1; }
+        label, .field-label { font-weight: 700; font-size: .9rem; }
+        input, select, textarea { font: inherit; padding: .65rem .75rem; border: 1px solid #cbd5d1; border-radius: 7px; background: #fff; width: 100%; }
+        input[type=checkbox] { width: auto; }
+        .check { display: flex; align-items: center; gap: .6rem; min-height: 42px; }
+        .readonly { color: #49534f; padding: .65rem .75rem; background: #f5f7f6; border-radius: 7px; }
+        .actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
+        .button { border: 0; border-radius: 7px; padding: .7rem 1rem; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .primary { color: #fff; background: #0f6e56; }
+        .secondary { color: #34413b; background: #e8eeeb; }
+        .validation-summary-errors, .field-validation-error { color: #a32d2d; font-size: .88rem; }
+        .validation-summary-errors ul { margin: .25rem 0 1rem; padding-right: 1.25rem; }
+        .relationship-note { color: #59645f; background: #f5f7f6; border-radius: 7px; padding: .8rem; }
+        @@media (max-width: 640px) {
+            body { padding: 1rem .65rem; }
+            header, .panel { padding: 1rem; }
+            .fields { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            header { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>@ViewData["Title"]</h1>
+                <div class="readonly">معرّف السجل الداخلي: @victimId</div>
+            </div>
+            <a class="button secondary" asp-action="Index" asp-controller="Admin">العودة إلى لوحة الإدارة</a>
+        </header>
+
+        <section class="panel">
+            <form asp-controller="Admin" asp-action="@saveAction" asp-route-victimId="@victimId" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="ConcurrencyToken" type="hidden" />
+                <div asp-validation-summary="All"></div>
+                <div class="fields">
+                    <div class="field">
+                        <label asp-for="NationalId">رقم الهوية</label>
+                        <input asp-for="NationalId" autocomplete="off" />
+                        <span asp-validation-for="NationalId"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="FullName">الاسم الرباعي</label>
+                        <input asp-for="FullName" autocomplete="off" />
+                        <span asp-validation-for="FullName"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="BirthDate">تاريخ الميلاد</label>
+                        <input asp-for="BirthDate" type="date" />
+                        <span asp-validation-for="BirthDate"></span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">الجنس والحالة الاجتماعية</span>
+                        <div class="readonly">@Html.DisplayFor(model => model.Gender) — @Html.DisplayFor(model => model.MaritalStatus)</div>
+                    </div>
+                    <div class="field">
+                        <label asp-for="ProviderType">نوع الحساب</label>
+                        <select asp-for="ProviderType" asp-items="Html.GetEnumSelectList<FinancialProviderType>()" id="providerType"></select>
+                        <span asp-validation-for="ProviderType"></span>
+                    </div>
+                    <div class="field" id="bankField">
+                        <label asp-for="SelectedBank">البنك</label>
+                        <select asp-for="SelectedBank" asp-items="Html.GetEnumSelectList<BankName>()"></select>
+                        <span asp-validation-for="SelectedBank"></span>
+                    </div>
+                    <div class="field" id="walletField">
+                        <label asp-for="SelectedWallet">المحفظة الإلكترونية</label>
+                        <select asp-for="SelectedWallet" asp-items="Html.GetEnumSelectList<WalletProvider>()"></select>
+                        <span asp-validation-for="SelectedWallet"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="FinancialAccountNumber">رقم الحساب أو المحفظة</label>
+                        <input asp-for="FinancialAccountNumber" autocomplete="off" />
+                        <span asp-validation-for="FinancialAccountNumber"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Address">منطقة السكن الأصلية</label>
+                        <select asp-for="Address" asp-items="Html.GetEnumSelectList<AddressArea>()"></select>
+                        <span asp-validation-for="Address"></span>
+                    </div>
+                    <div class="field">
+                        <label class="check"><input asp-for="IsDisplaced" /> العائلة نازحة</label>
+                        <span asp-validation-for="IsDisplaced"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="DisplaceLocation">مكان النزوح</label>
+                        <input asp-for="DisplaceLocation" />
+                        <span asp-validation-for="DisplaceLocation"></span>
+                    </div>
+                    <div class="field">
+                        <label class="check"><input asp-for="HasLivingChildren" /> لديه أبناء أحياء</label>
+                    </div>
+                    <div class="field">
+                        <label asp-for="LivingChildrenCount">عدد الأبناء الأحياء</label>
+                        <input asp-for="LivingChildrenCount" type="number" min="1" max="40" />
+                        <span asp-validation-for="LivingChildrenCount"></span>
+                    </div>
+                    <div class="field">
+                        <label class="check"><input asp-for="HasChildrenUnder15" /> لديه أبناء دون 15 سنة</label>
+                    </div>
+                    <div class="field">
+                        <label asp-for="ChildrenUnder15Count">عدد الأبناء دون 15 سنة</label>
+                        <input asp-for="ChildrenUnder15Count" type="number" min="1" max="40" />
+                        <span asp-validation-for="ChildrenUnder15Count"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="PhoneNumber">رقم التواصل</label>
+                        <input asp-for="PhoneNumber" inputmode="tel" autocomplete="off" />
+                        <span asp-validation-for="PhoneNumber"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="PhoneNumber2">رقم تواصل إضافي</label>
+                        <input asp-for="PhoneNumber2" inputmode="tel" autocomplete="off" />
+                        <span asp-validation-for="PhoneNumber2"></span>
+                    </div>
+
+                    @if (editStatus == nameof(VictimStatus.Martyr))
+                    {
+                        <div class="field">
+                            <label asp-for="MartyrdomDate">تاريخ الاستشهاد</label>
+                            <input asp-for="MartyrdomDate" type="date" />
+                            <span asp-validation-for="MartyrdomDate"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="GuardianName">اسم الوصي</label>
+                            <input asp-for="GuardianName" />
+                            <span asp-validation-for="GuardianName"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="GuardianId">رقم هوية الوصي</label>
+                            <input asp-for="GuardianId" inputmode="numeric" />
+                            <span asp-validation-for="GuardianId"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="GuardianPhone">رقم هاتف الوصي</label>
+                            <input asp-for="GuardianPhone" inputmode="tel" />
+                            <span asp-validation-for="GuardianPhone"></span>
+                        </div>
+                    }
+                    else if (editStatus == nameof(VictimStatus.Missing))
+                    {
+                        <div class="field">
+                            <label asp-for="DisappearanceDate">تاريخ الاختفاء</label>
+                            <input asp-for="DisappearanceDate" type="date" />
+                            <span asp-validation-for="DisappearanceDate"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="LastKnownLocation">آخر مكان معروف</label>
+                            <input asp-for="LastKnownLocation" />
+                            <span asp-validation-for="LastKnownLocation"></span>
+                        </div>
+                    }
+                    else if (editStatus == nameof(VictimStatus.Prisoner))
+                    {
+                        <div class="field">
+                            <label asp-for="ArrestDate">تاريخ الاعتقال</label>
+                            <input asp-for="ArrestDate" type="date" />
+                            <span asp-validation-for="ArrestDate"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="CurrentPrisonName">اسم السجن الحالي</label>
+                            <input asp-for="CurrentPrisonName" />
+                            <span asp-validation-for="CurrentPrisonName"></span>
+                        </div>
+                        <div class="field full">
+                            <label asp-for="HealthStatusAfterArrest">الحالة الصحية بعد الأسر</label>
+                            <textarea asp-for="HealthStatusAfterArrest" rows="3"></textarea>
+                            <span asp-validation-for="HealthStatusAfterArrest"></span>
+                        </div>
+                    }
+
+                    <div class="field full relationship-note">
+                        العلاقة الأسرية محفوظة كما هي (@Model.SpouseCount زوج/زوجة). لا يمكن تعديل الجنس أو الحالة الاجتماعية أو بيانات الأزواج من هذه الصفحة.
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="button primary" type="submit">حفظ التعديلات</button>
+                    <a class="button secondary" asp-action="Index" asp-controller="Admin">إلغاء</a>
+                </div>
+            </form>
+        </section>
+    </main>
+    <script>
+        (function () {
+            var provider = document.getElementById('providerType');
+            var bank = document.getElementById('bankField');
+            var wallet = document.getElementById('walletField');
+            function updateProviderFields() {
+                bank.hidden = provider.value !== '@((int)FinancialProviderType.Bank)';
+                wallet.hidden = provider.value !== '@((int)FinancialProviderType.Wallet)';
+            }
+            provider.addEventListener('change', updateProviderFields);
+            updateProviderFields();
+        })();
+    </script>
+</body>
+</html>

@@ -6,9 +6,8 @@
 }
 
 @section Styles {
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css"
+          integrity="sha384-1LVbHsS+hbmr6S9bFoJvcMl+apud9TelO3PJuRW4IUXZyM5Tj5qqMfELsh9R6uG/" crossorigin="anonymous" />
 
     <style>
         *, *::before, *::after {
@@ -468,6 +467,7 @@
     </div>
 
     <form asp-action="SavePrisoner" method="post" id="registrationForm" novalidate>
+        <div asp-validation-summary="All" class="validation-summary-errors" style="background:#fee; padding:10px; border-radius:8px; margin-bottom:20px; color:#a00;"></div>
 
         <input type="hidden" asp-for="NationalId" />
 
@@ -485,19 +485,19 @@
                 <div class="rm-grid rm-grid-3">
 
                     <div class="rm-col-2">
-                        <label class="rm-lbl">الاسم الرباعي <span class="rm-star">*</span></label>
+                        <label asp-for="FullName" class="rm-lbl">الاسم الرباعي <span class="rm-star">*</span></label>
                         <input asp-for="FullName" class="rm-input" required placeholder="الاسم كاملاً كما في الهوية" />
                         <span asp-validation-for="FullName" class="field-error-msg"></span>
                     </div>
 
                     <div>
-                        <label class="rm-lbl">رقم الجوال <span class="rm-star">*</span></label>
+                        <label asp-for="PhoneNumber" class="rm-lbl">رقم الجوال <span class="rm-star">*</span></label>
                         <input asp-for="PhoneNumber" class="rm-input phone-val" required maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="05xxxxxxxx" />
                         <span asp-validation-for="PhoneNumber" class="field-error-msg"></span>
                     </div>
 
                     <div>
-                        <label class="rm-lbl">الجنس <span class="rm-star">*</span></label>
+                        <label for="genderSelector" class="rm-lbl">الجنس <span class="rm-star">*</span></label>
                         <select asp-for="Gender"
                                 class="rm-select"
                                 id="genderSelector"
@@ -510,7 +510,7 @@
                     </div>
 
                     <div>
-                        <label class="rm-lbl">الحالة الاجتماعية <span class="rm-star">*</span></label>
+                        <label for="maritalStatusSelector" class="rm-lbl">الحالة الاجتماعية <span class="rm-star">*</span></label>
                         <!-- بعد — أضف option فارغ في البداية -->
                         <select asp-for="MaritalStatus"
                                 id="maritalStatusSelector"
@@ -523,7 +523,7 @@
                     </div>
 
                     <div>
-                        <label class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
+                        <label asp-for="BirthDate" class="rm-lbl">تاريخ الميلاد <span class="rm-star">*</span></label>
                         <!-- FIX: removed incorrect default value (DateTime.Now is wrong for BirthDate) -->
                         <input asp-for="BirthDate" type="date" class="rm-input" required />
                         <span asp-validation-for="BirthDate" class="field-error-msg"></span>
@@ -549,7 +549,7 @@
                 <div class="rm-grid rm-grid-3">
 
                     <div>
-                        <label class="rm-lbl">تاريخ الاعتقال <span class="rm-star">*</span></label>
+                        <label asp-for="ArrestDate" class="rm-lbl">تاريخ الاعتقال <span class="rm-star">*</span></label>
                         <input asp-for="ArrestDate"
                                type="date"
                                class="rm-input"
@@ -559,14 +559,14 @@
                     </div>
 
                     <div class="rm-col-2">
-                        <label class="rm-lbl">اسم السجن الحالي</label>
+                        <label asp-for="CurrentPrisonName" class="rm-lbl">اسم السجن الحالي</label>
                         <input asp-for="CurrentPrisonName"
                                class="rm-input"
                                placeholder="مثال: سجن النقب، عوفر، ريمون..." />
                     </div>
 
                     <div class="rm-col-3">
-                        <label class="rm-lbl">الحالة الصحية بعد الأسر <span class="rm-star">*</span></label>
+                        <label asp-for="HealthStatusAfterArrest" class="rm-lbl">الحالة الصحية بعد الأسر <span class="rm-star">*</span></label>
                         <input asp-for="HealthStatusAfterArrest"
                                class="rm-input"
                                required
@@ -591,7 +591,7 @@
                 <div class="rm-grid rm-grid-3">
 
                     <div>
-                        <label class="rm-lbl">منطقة السكن <span class="rm-star">*</span></label>
+                        <label asp-for="Address" class="rm-lbl">منطقة السكن <span class="rm-star">*</span></label>
                         <select asp-for="Address"
                                 class="rm-select"
                                 asp-items="Html.GetEnumSelectList<VictimStatistics.Models.AddressArea>()">
@@ -600,7 +600,7 @@
                     </div>
 
                     <div>
-                        <label class="rm-lbl" style="visibility:hidden;">النزوح</label>
+                        <span class="rm-lbl" aria-hidden="true" style="visibility:hidden;">النزوح</span>
                         <label class="rm-toggle-wrap">
                             <input asp-for="IsDisplaced" type="checkbox" id="isDisplacedCheck" onchange="toggleDisplacement()" />
                             <div class="rm-toggle"></div>
@@ -612,7 +612,7 @@
                     </div>
 
                     <div id="displacementLocationSection" style="display:none;" class="rm-col-3">
-                        <label class="rm-lbl">مكان النزوح الحالي <span class="rm-star">*</span></label>
+                        <label for="displaceLocationInput" class="rm-lbl">مكان النزوح الحالي <span class="rm-star">*</span></label>
                         <input asp-for="DisplaceLocation"
                                class="rm-input"
                                id="displaceLocationInput"
@@ -651,7 +651,7 @@
 
                     <!-- عدد الأبناء الأحياء -->
                     <div id="livingChildrenCountSection" style="display:none;">
-                        <label class="rm-lbl">عدد الأبناء الأحياء <span class="rm-star">*</span></label>
+                        <label for="livingChildrenInput" class="rm-lbl">عدد الأبناء الأحياء <span class="rm-star">*</span></label>
                         <input asp-for="LivingChildrenCount"
                                type="number"
                                class="rm-input"
@@ -677,7 +677,7 @@
 
                     <!-- عدد الأبناء أقل من 15 -->
                     <div id="childrenUnder15CountSection" style="display:none;">
-                        <label class="rm-lbl">عدد الأبناء أقل من 15 سنة <span class="rm-star">*</span></label>
+                        <label for="childrenUnder15Input" class="rm-lbl">عدد الأبناء أقل من 15 سنة <span class="rm-star">*</span></label>
                         <input asp-for="ChildrenUnder15Count"
                                type="number"
                                class="rm-input"
@@ -705,7 +705,32 @@
             </div>
 
             <div class="rm-card-body">
-                <div id="spousesContainer"></div>
+                <div id="spousesContainer">
+                    @for (var index = 0; index < (Model.Spouses?.Count ?? 0); index++)
+                    {
+                        var spouse = Model.Spouses![index];
+                        var spouseLabel = Model.Gender == GenderType.Male ? "الزوجة" : "الزوج";
+                        <div class="rm-spouse-entry rm-fade">
+                            <button type="button" class="rm-remove-btn" aria-label="إزالة بيانات الزوج أو الزوجة" onclick="removeSpouse(this)">
+                                <i class="ti ti-trash" aria-hidden="true"></i>
+                            </button>
+                            <div class="rm-grid rm-grid-3" style="padding-left:38px;">
+                                <div>
+                                    <label class="rm-lbl" for="spouse-name-@index">اسم @spouseLabel <span class="rm-star">*</span></label>
+                                    <input id="spouse-name-@index" name="Spouses[@index].Name" class="rm-input" data-required-spouse value="@spouse.Name" placeholder="الاسم الرباعي" />
+                                </div>
+                                <div>
+                                    <label class="rm-lbl" for="spouse-id-@index">هوية @spouseLabel <span class="rm-star">*</span></label>
+                                    <input id="spouse-id-@index" name="Spouses[@index].NationalId" class="rm-input id-val" data-required-spouse value="@spouse.NationalId" maxlength="9" inputmode="numeric" pattern="[0-9]*" placeholder="٩ أرقام" />
+                                </div>
+                                <div>
+                                    <label class="rm-lbl" for="spouse-marriage-@index">تاريخ الزواج <span class="rm-star">*</span></label>
+                                    <input id="spouse-marriage-@index" name="Spouses[@index].MarriageDate" type="date" class="rm-input" data-required-spouse value="@(spouse.MarriageDate?.ToString("yyyy-MM-dd"))" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
 
                 <button type="button"
                         class="rm-add-btn"
@@ -731,7 +756,7 @@
                 <div class="rm-grid rm-grid-3">
 
                     <div>
-                        <label class="rm-lbl">نوع الحساب  <span class="rm-star">*</span></label>
+                        <label for="providerSelector" class="rm-lbl">نوع الحساب  <span class="rm-star">*</span></label>
                         <select asp-for="ProviderType"
                                 id="providerSelector"
                                 class="rm-select"
@@ -742,7 +767,7 @@
                     </div>
 
                     <div id="bankSection">
-                        <label class="rm-lbl">البنك <span class="rm-star">*</span></label>
+                        <label asp-for="SelectedBank" class="rm-lbl">البنك <span class="rm-star">*</span></label>
                         <select asp-for="SelectedBank"
                                 class="rm-select"
                                 asp-items="Html.GetEnumSelectList<VictimStatistics.Models.BankName>()">
@@ -750,7 +775,7 @@
                     </div>
 
                     <div id="walletSection" style="display:none;">
-                        <label class="rm-lbl">المحفظة <span class="rm-star">*</span></label>
+                        <label asp-for="SelectedWallet" class="rm-lbl">المحفظة <span class="rm-star">*</span></label>
                         <select asp-for="SelectedWallet"
                                 class="rm-select"
                                 asp-items="Html.GetEnumSelectList<VictimStatistics.Models.WalletProvider>()">
@@ -760,7 +785,7 @@
                     </div>
 
                     <div>
-                        <label class="rm-lbl">رقم الحساب / الجوال <span class="rm-star">*</span></label>
+                        <label asp-for="FinancialAccountNumber" class="rm-lbl">رقم الحساب / الجوال <span class="rm-star">*</span></label>
                         <input asp-for="FinancialAccountNumber" class="rm-input" required />
                         <span asp-validation-for="FinancialAccountNumber" class="field-error-msg"></span>
 
@@ -786,6 +811,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/normalize-localized-digits.js" asp-append-version="true"></script>
     <script>
 
         // ==========================
@@ -945,20 +971,20 @@
             // بدون required ثابت — تُدار من logicManager
             var html =
                 `<div class="rm-spouse-entry rm-fade">
-                    <button type="button" class="rm-remove-btn" onclick="removeSpouse(this)">
-                        <i class="ti ti-trash"></i>
+                    <button type="button" class="rm-remove-btn" aria-label="إزالة بيانات الزوج أو الزوجة" onclick="removeSpouse(this)">
+                        <i class="ti ti-trash" aria-hidden="true"></i>
                     </button>
                     <div class="rm-grid rm-grid-3" style="padding-left:38px;">
                         <div>
-                            <label class="rm-lbl">اسم ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].Name"
+                            <label class="rm-lbl" for="spouse-name-${idx}">اسم ${lbl} <span class="rm-star">*</span></label>
+                            <input id="spouse-name-${idx}" name="Spouses[${idx}].Name"
                                    class="rm-input"
                                    data-required-spouse
                                    placeholder="الاسم الرباعي" />
                         </div>
                         <div>
-                            <label class="rm-lbl">هوية ${lbl} <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].NationalId"
+                            <label class="rm-lbl" for="spouse-id-${idx}">هوية ${lbl} <span class="rm-star">*</span></label>
+                            <input id="spouse-id-${idx}" name="Spouses[${idx}].NationalId"
                                    class="rm-input id-val"
                                    data-required-spouse
                                    maxlength="9"
@@ -967,8 +993,8 @@
                                    placeholder="٩ أرقام" />
                         </div>
                         <div>
-                            <label class="rm-lbl">تاريخ الزواج <span class="rm-star">*</span></label>
-                            <input name="Spouses[${idx}].MarriageDate"
+                            <label class="rm-lbl" for="spouse-marriage-${idx}">تاريخ الزواج <span class="rm-star">*</span></label>
+                            <input id="spouse-marriage-${idx}" name="Spouses[${idx}].MarriageDate"
                                    type="date"
                                    class="rm-input"
                                    data-required-spouse />
@@ -997,8 +1023,8 @@
             var total  = document.querySelectorAll('.rm-spouse-entry').length;
 
             // FIX: منع حذف الزوج الوحيد إذا كان الجنس أنثى (زوج واحد إلزامي)
-            if (gender === "1" && total === 1) {
-                alert('يجب وجود زوج واحد على الأقل');
+            if (total === 1) {
+                alert('يجب إبقاء زوج أو زوجة واحدة على الأقل');
                 return;
             }
 

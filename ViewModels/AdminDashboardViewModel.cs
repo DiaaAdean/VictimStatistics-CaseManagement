@@ -32,6 +32,7 @@
     /// </summary>
     public class CaseRowViewModel
     {
+        public int VictimId { get; set; }
         public string NationalId { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string Gender { get; set; } = string.Empty;

@@ -1,13 +1,22 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 using VictimStatistics.Models;
 
 namespace VictimStatistics.ViewModels
 {
-    public class MartyrViewModel
+    public class MartyrViewModel : IValidatableObject
     {// بيانات الضحية الأساسية (نفس الحقول التي أرسلتها أنت)
+        private string nationalId = string.Empty;
+        private string phoneNumber = string.Empty;
+        private string? phoneNumber2;
+
         [Required(ErrorMessage = "رقم الهوية مطلوب")]
         [RegularExpression(@"^[1-9]\d{8}$", ErrorMessage = "رقم الهوية يجب أن يبدأ بـ 1-9 ويتكون من 9 أرقام")]
-        public string NationalId { get; set; } = string.Empty;
+        public string NationalId
+        {
+            get => nationalId;
+            set => nationalId = LocalizedDigits.ToAscii(value) ?? string.Empty;
+        }
 
         [Required(ErrorMessage = "الاسم الرباعي مطلوب")]
         public string FullName { get; set; } = string.Empty;
@@ -41,9 +50,17 @@ namespace VictimStatistics.ViewModels
         // التواصل
         [Required(ErrorMessage = "رقم التواصل مطلوب")]
         [RegularExpression(@"^(059|056)\d{7}$", ErrorMessage = "رقم الهاتف يجب أن يبدأ بـ 059 أو 056 ويتكون من 10 أرقام")]
-        public string PhoneNumber { get; set; } = string.Empty;
+        public string PhoneNumber
+        {
+            get => phoneNumber;
+            set => phoneNumber = LocalizedDigits.ToAscii(value) ?? string.Empty;
+        }
         [RegularExpression(@"^(059|056)\d{7}$", ErrorMessage = "رقم الهاتف يجب أن يبدأ بـ 059 أو 056 ويتكون من 10 أرقام")]
-        public string? PhoneNumber2 { get; set; }
+        public string? PhoneNumber2
+        {
+            get => phoneNumber2;
+            set => phoneNumber2 = LocalizedDigits.ToAscii(value);
+        }
 
         // بيانات الشهيد الخاصة (التي ستذهب لجدول الشهداء)
         [Required(ErrorMessage = "تاريخ الاستشهاد مطلوب")]
@@ -75,19 +92,72 @@ namespace VictimStatistics.ViewModels
         // الوصي
         public string? GuardianName { get; set; }
 
+        private string? guardianId;
         [StringLength(9, MinimumLength = 9, ErrorMessage = "رقم الهوية يجب أن يكون 9 أرقام")]
-        public string? GuardianId { get; set; }
+        public string? GuardianId
+        {
+            get => guardianId;
+            set => guardianId = LocalizedDigits.ToAscii(value);
+        }
 
+        private string? guardianPhone;
         [RegularExpression(@"^(059|056)\d{7}$", ErrorMessage = "رقم الجوال غير صحيح")]
-        public string? GuardianPhone { get; set; }  
+        public string? GuardianPhone
+        {
+            get => guardianPhone;
+            set => guardianPhone = LocalizedDigits.ToAscii(value);
+        }
 
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            foreach (var result in RegistrationFormValidation.Validate(
+                IsDisplaced,
+                DisplaceLocation,
+                HasLivingChildren,
+                LivingChildrenCount,
+                HasChildrenUnder15,
+                ChildrenUnder15Count,
+                ProviderType,
+                SelectedBank,
+                SelectedWallet,
+                Gender,
+                MaritalStatus,
+                (Spouses ?? []).Select(spouse => (spouse.Name, spouse.NationalId, spouse.MarriageDate))))
+            {
+                yield return result;
+            }
 
-  
+            if (HasChildrenUnder15)
+            {
+                if (string.IsNullOrWhiteSpace(GuardianName))
+                {
+                    yield return new ValidationResult("اسم الوصي مطلوب عند وجود أبناء دون 15 سنة.", [nameof(GuardianName)]);
+                }
+
+                if (string.IsNullOrWhiteSpace(GuardianId)
+                    || !Regex.IsMatch(GuardianId, "^[1-9][0-9]{8}$", RegexOptions.CultureInvariant))
+                {
+                    yield return new ValidationResult("رقم هوية الوصي غير صحيح.", [nameof(GuardianId)]);
+                }
+
+                if (string.IsNullOrWhiteSpace(GuardianPhone)
+                    || !Regex.IsMatch(GuardianPhone, "^(059|056)[0-9]{7}$", RegexOptions.CultureInvariant))
+                {
+                    yield return new ValidationResult("رقم جوال الوصي غير صحيح.", [nameof(GuardianPhone)]);
+                }
+            }
+        }
     }
     public class SpouseInputModelMartyr
     {
+        private string? nationalId;
+
         public string? Name { get; set; } 
-        public string? NationalId { get; set; } 
+        public string? NationalId
+        {
+            get => nationalId;
+            set => nationalId = LocalizedDigits.ToAscii(value);
+        }
 
         [DataType(DataType.Date)]
         [Display(Name = "تاريخ عقد الزواج")]

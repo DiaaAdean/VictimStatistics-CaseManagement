@@ -8,18 +8,28 @@ namespace VictimStatistics.Controllers
     public class PrisonerController : Controller
     {
         private readonly IPrisonerService _prisonerService;
-        public PrisonerController(IPrisonerService prisonerService)
+        private readonly IVictimService _victimService;
+
+        public PrisonerController(IPrisonerService prisonerService, IVictimService victimService)
         {
             _prisonerService = prisonerService;
+            _victimService = victimService;
         }
 
         [HttpGet]
-        public IActionResult CreatePrisoner(string id)
+        public IActionResult CreatePrisoner(string? id = null)
         {
-            if (string.IsNullOrEmpty(id)) return RedirectToAction("CheckIdentity", "Register");
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                TempData[RegisterController.NationalIdTempDataKey] = LocalizedDigits.ToAscii(id);
+                return RedirectToAction(nameof(CreatePrisoner));
+            }
+
+            var nationalId = TempData[RegisterController.NationalIdTempDataKey] as string;
+            if (string.IsNullOrEmpty(nationalId)) return RedirectToAction("CheckIdentity", "Register");
             var vm = new PrisonerViewModel
             {
-                NationalId = id,
+                NationalId = nationalId,
             };
 
             return View(vm);
@@ -38,6 +48,18 @@ namespace VictimStatistics.Controllers
             }
             try
             {
+                if (!_victimService.CheckIdentityInCivilRegistry(model.NationalId))
+                {
+                    ModelState.AddModelError(nameof(model.NationalId), "رقم الهوية غير موجود في السجل المدني.");
+                    return View("CreatePrisoner", model);
+                }
+
+                if (_victimService.IsAlreadyRegistered(model.NationalId))
+                {
+                    ModelState.AddModelError(nameof(model.NationalId), "هذا الشخص مسجل مسبقاً في النظام.");
+                    return View("CreatePrisoner", model);
+                }
+
                 var result = _prisonerService.SavePrisonerData(model);
                 if (result)
                 {
@@ -50,12 +72,12 @@ namespace VictimStatistics.Controllers
             catch (DbUpdateException ex) // إذا كنت تستخدم Entity Framework
             {
                 ModelState.AddModelError("", "خطأ في قاعدة البيانات: قد يكون الرقم القومي مكرراً أو بيانات غير صالحة.");
-                return View("CreateMissing", model);
+                return View("CreatePrisoner", model);
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError("", "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.");
-                return View("CreateMissing", model);
+                return View("CreatePrisoner", model);
 
             }
             ModelState.AddModelError(string.Empty, "حدث خطأ أثناء حفظ البيانات. يرجى المحاولة مرة أخرى.");

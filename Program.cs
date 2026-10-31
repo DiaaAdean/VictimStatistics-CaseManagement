@@ -12,13 +12,27 @@ namespace VictimStatistics
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            if (!SqlConnectionTargetParser.TryParse(connectionString, out _, out var connectionError))
+            {
+                throw new InvalidOperationException(
+                    SqlConnectionTargetParser.GetSafeErrorMessage(connectionError));
+            }
+
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Events.OnRedirectToLogin = context =>
+                    RedirectAjaxRequest(context, StatusCodes.Status401Unauthorized);
+                options.Events.OnRedirectToAccessDenied = context =>
+                    RedirectAjaxRequest(context, StatusCodes.Status403Forbidden);
+            });
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddScoped<IVictimService, VictimService>();
@@ -45,6 +59,7 @@ namespace VictimStatistics
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
@@ -53,6 +68,23 @@ namespace VictimStatistics
             app.MapRazorPages();
 
             app.Run();
+        }
+
+        private static Task RedirectAjaxRequest(
+            Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context,
+            int statusCode)
+        {
+            if (string.Equals(
+                context.Request.Headers["X-Requested-With"],
+                "XMLHttpRequest",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = statusCode;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
         }
     }
 }

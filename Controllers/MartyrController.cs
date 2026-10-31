@@ -17,13 +17,20 @@ namespace VictimStatistics.Controllers
 
         // عرض صفحة الإدخال
         [HttpGet]
-        public IActionResult CreateMartyr(string id)
+        public IActionResult CreateMartyr(string? id = null)
         {
-            if (string.IsNullOrEmpty(id)) return RedirectToAction("CheckIdentity", "Register");
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                TempData[RegisterController.NationalIdTempDataKey] = LocalizedDigits.ToAscii(id);
+                return RedirectToAction(nameof(CreateMartyr));
+            }
+
+            var nationalId = TempData[RegisterController.NationalIdTempDataKey] as string;
+            if (string.IsNullOrEmpty(nationalId)) return RedirectToAction("CheckIdentity", "Register");
 
             var vm = new MartyrViewModel
             {
-                NationalId = id,
+                NationalId = nationalId,
                 GuardianName = string.Empty,
                 GuardianId = string.Empty,
                 GuardianPhone = string.Empty,
@@ -43,25 +50,20 @@ namespace VictimStatistics.Controllers
                 // إعادة عرض الصفحة مع الأخطاء (رسائل الـ Validation ستظهر عبر asp-validation-for)
                 return View("CreateMartyr", model);
             }
-            if (model.HasChildrenUnder15)
+            try
             {
-                if (string.IsNullOrWhiteSpace(model.GuardianName))
+                if (!_victimService.CheckIdentityInCivilRegistry(model.NationalId))
                 {
-                    ModelState.AddModelError("GuardianName", "يجب إدخال اسم الوصي لأن الشهيد لديه أطفال.");
+                    ModelState.AddModelError(nameof(model.NationalId), "رقم الهوية غير موجود في السجل المدني.");
+                    return View("CreateMartyr", model);
                 }
 
-                if (string.IsNullOrWhiteSpace(model.GuardianId))
+                if (_victimService.IsAlreadyRegistered(model.NationalId))
                 {
-                    ModelState.AddModelError("GuardianId", "يجب إدخال رقم هوية الوصي.");
+                    ModelState.AddModelError(nameof(model.NationalId), "هذا الشخص مسجل مسبقاً في النظام.");
+                    return View("CreateMartyr", model);
                 }
 
-                if (string.IsNullOrWhiteSpace(model.GuardianPhone))
-                {
-                    ModelState.AddModelError("GuardianPhone", "يجب إدخال رقم تواصل الوصي.");
-                }
-            }
-            try { 
-            
                 var result = _victimService.SaveMartyrData(model);
                 if (result)
                 {

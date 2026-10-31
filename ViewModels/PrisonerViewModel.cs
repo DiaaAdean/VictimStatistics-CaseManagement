@@ -3,13 +3,19 @@ using VictimStatistics.Models;
 
 namespace VictimStatistics.ViewModels
 {
-    public class PrisonerViewModel
+    public class PrisonerViewModel : IValidatableObject
     {
-
+        private string nationalId = string.Empty;
+        private string phoneNumber = string.Empty;
+        private string? phoneNumber2;
 
         [Required(ErrorMessage = "رقم الهوية مطلوب")]
         [RegularExpression(@"^[1-9]\d{8}$", ErrorMessage = "رقم الهوية يجب أن يبدأ بـ 1-9 ويتكون من 9 أرقام")]
-        public string NationalId { get; set; } = string.Empty;
+        public string NationalId
+        {
+            get => nationalId;
+            set => nationalId = LocalizedDigits.ToAscii(value) ?? string.Empty;
+        }
 
         [Required(ErrorMessage = "الاسم رباعي مطلوب")]
         public string FullName { get; set; } = string.Empty;
@@ -61,10 +67,18 @@ namespace VictimStatistics.ViewModels
         // --- بيانات التواصل والنظام ---
         [Required(ErrorMessage = "رقم التواصل مطلوب")]
         [RegularExpression(@"^(059|056)\d{7}$", ErrorMessage = "رقم الهاتف يجب أن يبدأ بـ 059 أو 056 ويتكون من 10 أرقام")]
-        public string PhoneNumber { get; set; } = string.Empty;
+        public string PhoneNumber
+        {
+            get => phoneNumber;
+            set => phoneNumber = LocalizedDigits.ToAscii(value) ?? string.Empty;
+        }
 
         [RegularExpression(@"^(059|056)\d{7}$", ErrorMessage = "رقم الهاتف يجب أن يبدأ بـ 059 أو 056 ويتكون من 10 أرقام")]
-        public string? PhoneNumber2 { get; set; }
+        public string? PhoneNumber2
+        {
+            get => phoneNumber2;
+            set => phoneNumber2 = LocalizedDigits.ToAscii(value);
+        }
   
 
 
@@ -80,11 +94,32 @@ namespace VictimStatistics.ViewModels
         [Required(ErrorMessage = "يرجى وصف الحالة الصحية بعد الأسر")]
         [Display(Name = "الحالة الصحية بعد الأسر")]
         public string HealthStatusAfterArrest { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+            RegistrationFormValidation.Validate(
+                IsDisplaced,
+                DisplaceLocation,
+                HasLivingChildren,
+                LivingChildrenCount,
+                HasChildrenUnder15,
+                ChildrenUnder15Count,
+                ProviderType,
+                SelectedBank,
+                SelectedWallet,
+                Gender,
+                MaritalStatus,
+                (Spouses ?? []).Select(spouse => (spouse.Name, spouse.NationalId, spouse.MarriageDate)));
     }
     public class SpouseInputModelMissing
     {
+        private string? nationalId;
+
         public string? Name { get; set; }
-        public string? NationalId { get; set; }
+        public string? NationalId
+        {
+            get => nationalId;
+            set => nationalId = LocalizedDigits.ToAscii(value);
+        }
 
 
         [Required(ErrorMessage = "تاريخ عقد الزواج مطلوب")]

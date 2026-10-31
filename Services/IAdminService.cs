@@ -1,4 +1,5 @@
-﻿using VictimStatistics.ViewModels;
+﻿using VictimStatistics.Models;
+using VictimStatistics.ViewModels;
 
 namespace VictimStatistics.Services
 {
@@ -11,6 +12,13 @@ namespace VictimStatistics.Services
         (List<CaseRowViewModel> Cases, int TotalCount) GetCasesPage(
             int page, int pageSize,
             string? nameFilter, string? idFilter, string? typeFilter);
+
+        AdminEditLookupResult GetVictimForEdit(int victimId, VictimStatus expectedStatus);
+
+        AdminEditUpdateResult UpdateVictim(
+            int victimId,
+            VictimStatus expectedStatus,
+            AdminEditVictimViewModel model);
 
         /// <summary>يحذف حالة بناءً على رقم الهوية</summary>
         bool DeleteCase(string nationalId);

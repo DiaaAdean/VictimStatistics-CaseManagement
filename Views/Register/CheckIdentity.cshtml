@@ -4,9 +4,8 @@
 }
 
 @section Styles {
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css"
+          integrity="sha384-1LVbHsS+hbmr6S9bFoJvcMl+apud9TelO3PJuRW4IUXZyM5Tj5qqMfELsh9R6uG/" crossorigin="anonymous" />
     <style>
         /* ... نفس الستايل الرائع الخاص بك بدون تغيير ... */
         *, *::before, *::after {
@@ -419,7 +418,7 @@
             {
                 <div class="vi-alert" role="alert">
                     <i class="ti ti-alert-circle"></i>
-                    <div asp-validation-summary="All" style="list-style:none; padding:0; margin:0;"></div>
+                    <div asp-validation-summary="All" role="alert" style="list-style:none; padding:0; margin:0;"></div>
                 </div>
             }
 
@@ -435,17 +434,20 @@
                            maxlength="9"
                            placeholder="123456789"
                            autocomplete="off"
+                           value="@(ViewData["NationalId"])"
+                           aria-describedby="viHint viRules"
+                           aria-invalid="@(ViewData.ModelState["nationalId"]?.Errors.Count > 0 ? "true" : "false")"
                            required
                            oninput="viValidate()" />
-                    <span class="vi-id-status" id="viIdStatus"></span>
+                    <span class="vi-id-status" id="viIdStatus" aria-live="polite"></span>
                 </div>
 
-                <div class="vi-hint" id="viHint">
+                <div class="vi-hint" id="viHint" aria-live="polite">
                     <i class="ti ti-info-circle" style="font-size:13px;color:#bbb"></i>
                     <span class="vi-hint-neutral">٩ أرقام، لا يبدأ بصفر</span>
                 </div>
 
-                <div class="vi-rules">
+                <div class="vi-rules" id="viRules" role="group" aria-label="قواعد رقم الهوية">
                     <div class="vi-rule" id="vr-len"><i class="ti ti-hash"></i> ٩ أرقام</div>
                     <div class="vi-rule" id="vr-nozero"><i class="ti ti-forbid"></i> لا يبدأ بصفر</div>
                     <div class="vi-rule" id="vr-numeric"><i class="ti ti-123"></i> أرقام فقط</div>
@@ -453,8 +455,8 @@
 
                 <div class="vi-divider"></div>
 
-                <label class="vi-chips-lbl">تصنيف الحالة</label>
-                <div class="vi-chips">
+                <div class="vi-chips" role="radiogroup" aria-labelledby="statusLabel">
+                    <span class="vi-chips-lbl" id="statusLabel">تصنيف الحالة</span>
                     <input type="radio" name="status" id="stMartyr" value="@VictimStatus.Martyr" checked />
                     <label class="vi-chip vi-active-martyr" for="stMartyr" onclick="viPickChip(this,'vi-active-martyr')">
                         <div class="vi-chip-icon"><i class="ti ti-feather"></i></div>
@@ -492,6 +494,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/normalize-localized-digits.js" asp-append-version="true"></script>
     <script>
         // دالة الـ Validation الخاصة بك تعمل بشكل مثالي
         function viValidate() {
@@ -514,14 +517,17 @@
 
             if (len === 0) {
                 inp.className = 'vi-id-input';
+                inp.setAttribute('aria-invalid', 'false');
                 hint.innerHTML = '<i class="ti ti-info-circle" style="font-size:13px;color:#bbb"></i> <span class="vi-hint-neutral">٩ أرقام، لا يبدأ بصفر</span>';
                 status.innerHTML = '';
             } else if (complete) {
                 inp.className = 'vi-id-input vi-ok';
+                inp.setAttribute('aria-invalid', 'false');
                 hint.innerHTML = '<i class="ti ti-circle-check" style="font-size:13px;color:#0F6E56"></i> <span class="vi-hint-ok">رقم الهوية صحيح</span>';
                 status.innerHTML = '<i class="ti ti-circle-check" style="color:#0F6E56"></i>';
             } else {
                 inp.className = 'vi-id-input vi-err';
+                inp.setAttribute('aria-invalid', 'true');
                 var msg = !isNum ? 'أرقام فقط مسموح بها' : !noZero ? 'لا يبدأ بصفر' : 'المتبقي ' + (9 - len) + ' أرقام';
                 hint.innerHTML = '<i class="ti ti-alert-circle" style="font-size:13px;color:#A32D2D"></i> <span class="vi-hint-err">' + msg + '</span>';
                 status.innerHTML = '<i class="ti ti-alert-circle" style="color:#A32D2D"></i>';
@@ -549,5 +555,4 @@
             document.getElementById(radioId).checked = true;
         }
     </script>
-}
 }
