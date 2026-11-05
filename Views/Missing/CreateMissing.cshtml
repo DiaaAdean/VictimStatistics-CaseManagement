@@ -711,15 +711,15 @@
                             <div class="rm-grid rm-grid-3" style="padding-left:38px;">
                                 <div>
                                     <label class="rm-lbl" for="spouse-name-@index">اسم @spouseLabel <span class="rm-star">*</span></label>
-                                    <input id="spouse-name-@index" name="Spouses[@index].Name" class="rm-input" data-required-spouse value="@spouse.Name" placeholder="الاسم الرباعي" />
+                                    <input id="spouse-name-@index" name="Spouses[@index].SpouseName" class="rm-input" data-required-spouse value="@spouse.SpouseName" placeholder="الاسم الرباعي" />
                                 </div>
                                 <div>
                                     <label class="rm-lbl" for="spouse-id-@index">هوية @spouseLabel <span class="rm-star">*</span></label>
-                                    <input id="spouse-id-@index" name="Spouses[@index].NationalId" class="rm-input id-val" data-required-spouse value="@spouse.NationalId" maxlength="9" inputmode="numeric" pattern="[0-9]*" placeholder="٩ أرقام" />
+                                    <input id="spouse-id-@index" name="Spouses[@index].SpouseNationalId" class="rm-input id-val" data-required-spouse value="@spouse.SpouseNationalId" maxlength="9" inputmode="numeric" pattern="[0-9]*" placeholder="٩ أرقام" />
                                 </div>
                                 <div>
                                     <label class="rm-lbl" for="spouse-marriage-@index">تاريخ الزواج <span class="rm-star">*</span></label>
-                                    <input id="spouse-marriage-@index" name="Spouses[@index].MarriageDate" type="date" class="rm-input" data-required-spouse value="@(spouse.MarriageDate?.ToString("yyyy-MM-dd"))" />
+                                    <input id="spouse-marriage-@index" name="Spouses[@index].MarriageContractDate" type="date" class="rm-input" data-required-spouse value="@(spouse.MarriageContractDate?.ToString("yyyy-MM-dd"))" />
                                 </div>
                             </div>
                         </div>
@@ -844,6 +844,12 @@
             var genderElem = document.getElementById('genderSelector');
             var gender = parseInt(genderElem ? genderElem.value : 0);
             var maritalElem = document.getElementById('maritalStatusSelector');
+            var polygamousOption = maritalElem ? maritalElem.querySelector('option[value="3"]') : null;
+            if (polygamousOption) {
+                polygamousOption.hidden = gender === 2;
+                polygamousOption.disabled = gender === 2;
+                if (gender === 2 && maritalElem.value === '3') maritalElem.value = '0';
+            }
             var marital = parseInt(maritalElem ? maritalElem.value : 0);
 
             // العناصر
@@ -971,14 +977,14 @@
                     <div class="rm-grid rm-grid-3" style="padding-left:38px;">
                         <div>
                             <label class="rm-lbl" for="spouse-name-${idx}">اسم ${lbl} <span class="rm-star">*</span></label>
-                            <input id="spouse-name-${idx}" name="Spouses[${idx}].Name"
+                            <input id="spouse-name-${idx}" name="Spouses[${idx}].SpouseName"
                                    class="rm-input"
                                    data-required-spouse
                                    placeholder="الاسم الرباعي" />
                         </div>
                         <div>
                             <label class="rm-lbl" for="spouse-id-${idx}">هوية ${lbl} <span class="rm-star">*</span></label>
-                            <input id="spouse-id-${idx}" name="Spouses[${idx}].NationalId"
+                            <input id="spouse-id-${idx}" name="Spouses[${idx}].SpouseNationalId"
                                    class="rm-input id-val"
                                    data-required-spouse
                                    maxlength="9"
@@ -988,7 +994,7 @@
                         </div>
                         <div>
                             <label class="rm-lbl" for="spouse-marriage-${idx}">تاريخ الزواج <span class="rm-star">*</span></label>
-                            <input id="spouse-marriage-${idx}" name="Spouses[${idx}].MarriageDate"
+                            <input id="spouse-marriage-${idx}" name="Spouses[${idx}].MarriageContractDate"
                                    type="date"
                                    class="rm-input"
                                    data-required-spouse />

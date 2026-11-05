@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.HttpOverrides;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VictimStatistics.Data;
 using VictimStatistics.Services;
@@ -7,42 +9,98 @@ namespace VictimStatistics
 {
     public class Program
     {
-        public static void Main(string[] args)
+        // ✅ تغيير 1: void → async Task لدعم await في Seed
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             if (!SqlConnectionTargetParser.TryParse(connectionString, out _, out var connectionError))
             {
-                throw new InvalidOperationException(
-                    SqlConnectionTargetParser.GetSafeErrorMessage(connectionError));
+               throw new InvalidOperationException(
+                   SqlConnectionTargetParser.GetSafeErrorMessage(connectionError));
             }
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
+               options.UseSqlServer(connectionString));
+
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-                .AddRoles<IdentityRole>()
+            // ✅ تغيير 2: إضافة Roles + إعدادات Lockout + تعطيل RequireConfirmedAccount
+            builder.Services
+               .AddDefaultIdentity<IdentityUser>(options =>
+               {
+                   options.SignIn.RequireConfirmedAccount = false; // ✅ تغيير 3
+
+                   // Lockout – حماية Brute Force
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.AllowedForNewUsers = true;
+
+                    // متطلبات كلمة المرور
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                    options.Password.RequiredLength = 8;
+                })
+                .AddRoles<IdentityRole>()                           // ✅ تغيير 2
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/Login";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+                options.Cookie.Name = "VictimStats.Auth";
+                options.ExpireTimeSpan = TimeSpan.FromHours(2);
+                options.SlidingExpiration = true;
                 options.Events.OnRedirectToLogin = context =>
                     RedirectAjaxRequest(context, StatusCodes.Status401Unauthorized);
                 options.Events.OnRedirectToAccessDenied = context =>
                     RedirectAjaxRequest(context, StatusCodes.Status403Forbidden);
             });
-            builder.Services.AddControllersWithViews();
 
+            builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IVictimService, VictimService>();
-            // تسجيل الخدمة في حاوية الاعتماديات
             builder.Services.AddScoped<IMissingService, MissingService>();
-                builder.Services.AddScoped<IPrisonerService, PrisonerService>();
+            builder.Services.AddScoped<IPrisonerService, PrisonerService>();
             builder.Services.AddScoped<IAdminService, AdminService>();
+
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // ✅ تغيير 5: Seed حساب الأدمن تلقائياً
+            if (!builder.Configuration.GetValue<bool>("Diagnostics:SkipIdentitySeed"))
+            {
+                using (var scope = app.Services.CreateScope())
+                {
+                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+                    if (!await roleManager.RoleExistsAsync("Admin"))
+                        await roleManager.CreateAsync(new IdentityRole("Admin"));
+
+                    const string adminUsername = "admin";
+                    const string adminPassword = "Admin@2025!"; // ← غيّره قبل النشر
+
+                    var adminUser = await userManager.FindByNameAsync(adminUsername);
+                    if (adminUser == null)
+                    {
+                        adminUser = new IdentityUser
+                        {
+                            UserName = adminUsername,
+                            Email = "admin@victimstats.local",
+                            EmailConfirmed = true
+                        };
+                        var result = await userManager.CreateAsync(adminUser, adminPassword);
+                        if (result.Succeeded)
+                            await userManager.AddToRoleAsync(adminUser, "Admin");
+                    }
+                }
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
@@ -50,24 +108,43 @@ namespace VictimStatistics
             else
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+            if (!builder.Configuration.GetValue<bool>("Diagnostics:SkipHttpsRedirection"))
+            {
+                app.UseHttpsRedirection();
+            }
             app.UseStaticFiles();
 
+
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["Content-Security-Policy"] =
+                    "default-src 'self'; " +
+                    "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                    "script-src-elem 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; " +
+                    "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; " +
+                    "img-src 'self' data: https://cdn.jsdelivr.net; " +
+                    "connect-src 'self' https://cdn.jsdelivr.net;";
+                await next();
+            });
             app.UseRouting();
 
             app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
+                name: "admin",
+                pattern: "Admin",
+                defaults: new { controller = "Admin", action = "Index" });
+            app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Register}/{action=CheckIdentity}/");
-            app.MapRazorPages();
+            //app.MapRazorPages();
 
-            app.Run();
+            await app.RunAsync();
         }
 
         private static Task RedirectAjaxRequest(

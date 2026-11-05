@@ -73,13 +73,13 @@ namespace VictimStatistics.Controllers
                 ModelState.AddModelError("", "حدث خطأ أثناء محاولة حفظ البيانات (خدمة الحفظ أعادت false).");
                 return View("CreateMartyr", model);
             }
-            catch (DbUpdateException ex) // إذا كنت تستخدم Entity Framework
+            catch (DbUpdateException) // إذا كنت تستخدم Entity Framework
             {
                 // تسجيل الخطأ في ملف اللوق (يفضل استخدام ILogger)
                 ModelState.AddModelError("", "خطأ في قاعدة البيانات: قد يكون الرقم القومي مكرراً أو بيانات غير صالحة.");
                 return View("CreateMartyr", model);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // سجل الخطأ
                 ModelState.AddModelError("", "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.");

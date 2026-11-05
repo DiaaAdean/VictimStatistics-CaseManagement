@@ -78,12 +78,12 @@ namespace VictimStatistics.Controllers
                     return RedirectToAction("Success", "Register");
                 }
             }
-            catch (DbUpdateException ex) // إذا كنت تستخدم Entity Framework
+            catch (DbUpdateException) // إذا كنت تستخدم Entity Framework
             {
                 ModelState.AddModelError("", "خطأ في قاعدة البيانات: قد يكون الرقم القومي مكرراً أو بيانات غير صالحة.");
                 return View("CreateMissing", model);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 ModelState.AddModelError("", "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.");
                 return View("CreateMissing", model);

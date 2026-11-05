@@ -72,7 +72,7 @@ namespace VictimStatistics.ViewModels
         [Required(ErrorMessage = "الحالة الاجتماعية  مطلوب")]
         [Range(1, int.MaxValue, ErrorMessage = "اختر الحالة الاجتماعية")]
         public SocialStatus MaritalStatus { get; set; } = SocialStatus.None; // القيمة الافتراضية
-        public List<SpouseInputModelMartyr> Spouses { get; set; } = new List<SpouseInputModelMartyr>(); // الزوجات ديناميكياً
+        public List<FamilySpouse> Spouses { get; set; } = new List<FamilySpouse>();
 
         // أضف هذه الحقول الآن لحل المشكلة:
         //public bool HasChildren { get; set; }
@@ -122,7 +122,10 @@ namespace VictimStatistics.ViewModels
                 SelectedWallet,
                 Gender,
                 MaritalStatus,
-                (Spouses ?? []).Select(spouse => (spouse.Name, spouse.NationalId, spouse.MarriageDate))))
+                (Spouses ?? []).Select(spouse => (
+                    (string?)spouse.SpouseName,
+                    (string?)spouse.SpouseNationalId,
+                    spouse.MarriageContractDate))))
             {
                 yield return result;
             }

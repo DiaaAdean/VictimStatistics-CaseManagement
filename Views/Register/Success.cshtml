@@ -20,15 +20,14 @@
             padding: 0;
         }
 
-        body {
-            font-family: 'Cairo', sans-serif;
-            background: var(--gray-bg);
-            min-height: 100vh;
-            direction: rtl;
+        /* حاوية التوسيط الجديدة بدل الـ body */
+        .sc-page-wrapper {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 1.5rem 1rem;
+            min-height: 80vh; /* التوسيط العمودي */
+            width: 100%;
+            direction: rtl; /* عشان يظل المحتوى من اليمين لليسار */
         }
 
         .sc-card {
@@ -150,25 +149,28 @@
     </style>
 }
 
-<div class="sc-card">
-    <div class="sc-header">
-        <div class="sc-icon-wrap">
-            <i class="ti ti-circle-check" aria-hidden="true"></i>
-        </div>
-        <div class="sc-title">تم الإرسال بنجاح!</div>
-        <div class="sc-sub">تم حفظ بيانات الضحية في النظام بنجاح</div>
-    </div>
-
-    <div class="sc-body">
-        <div class="sc-progress-wrap">
-            <div class="sc-progress-bar"></div>
+<!-- التغليف بالحاوية الجديدة للتوسيط -->
+<div class="sc-page-wrapper">
+    <div class="sc-card">
+        <div class="sc-header">
+            <div class="sc-icon-wrap">
+                <i class="ti ti-circle-check" aria-hidden="true"></i>
+            </div>
+            <div class="sc-title">تم الإرسال بنجاح!</div>
+            <div class="sc-sub">تم حفظ بيانات الحالة في النظام بنجاح</div>
         </div>
 
-        <div class="sc-divider"></div>
+        <div class="sc-body">
+            <div class="sc-progress-wrap">
+                <div class="sc-progress-bar"></div>
+            </div>
 
-        <div class="sc-note">
-            <i class="ti ti-shield-check" style="font-size:13px;" aria-hidden="true"></i>
-            <span>البيانات محفوظة بأمان في النظام</span>
+            <div class="sc-divider"></div>
+
+            <div class="sc-note">
+                <i class="ti ti-shield-check" style="font-size:13px;" aria-hidden="true"></i>
+                <span>البيانات محفوظة بأمان في النظام</span>
+            </div>
         </div>
     </div>
 </div>
@@ -189,7 +191,8 @@
                 }
             }
 
-            redirectTimer = setTimeout(redirectNow, 2000);
+            // تم تعديل التايمر لـ 2000 بدل 200000
+            redirectTimer = setTimeout(redirectNow, 1500);
 
             window.addEventListener('beforeunload', function() {
                 if (redirectTimer) clearTimeout(redirectTimer);

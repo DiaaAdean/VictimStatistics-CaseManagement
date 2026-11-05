@@ -59,18 +59,18 @@ public sealed class RegistrationValidationTests
         model.MaritalStatus = SocialStatus.Married;
         model.Spouses =
         [
-            new MissingViewModel.SpouseInputModelMissing
+            new FamilySpouse
             {
-                Name = "Synthetic Spouse",
-                NationalId = "bad-id",
-                MarriageDate = null
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "bad-id",
+                MarriageContractDate = null
             }
         ];
 
         var errors = Validate(model);
 
-        Assert.Contains(errors, error => error.MemberNames.Contains("Spouses[0].NationalId"));
-        Assert.Contains(errors, error => error.MemberNames.Contains("Spouses[0].MarriageDate"));
+        Assert.Contains(errors, error => error.MemberNames.Contains("Spouses[0].SpouseNationalId"));
+        Assert.Contains(errors, error => error.MemberNames.Contains("Spouses[0].MarriageContractDate"));
     }
 
     [Fact]
@@ -85,6 +85,47 @@ public sealed class RegistrationValidationTests
     }
 
     [Fact]
+    public void Female_cannot_select_polygamous_marital_status()
+    {
+        var model = ValidMissing();
+        model.Gender = GenderType.Female;
+        model.MaritalStatus = SocialStatus.Polygamous;
+        model.Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ];
+
+        Assert.Contains(
+            Validate(model),
+            error => error.MemberNames.Contains(nameof(model.MaritalStatus))
+                && error.ErrorMessage == "حالة متعدد متاحة للذكور فقط.");
+    }
+
+    [Fact]
+    public void Male_can_select_polygamous_marital_status()
+    {
+        var model = ValidMissing();
+        model.Gender = GenderType.Male;
+        model.MaritalStatus = SocialStatus.Polygamous;
+        model.Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ];
+
+        Assert.Empty(Validate(model));
+    }
+
+    [Fact]
     public void Arabic_and_persian_digits_are_canonicalized_before_server_validation()
     {
         var model = ValidMissing();
@@ -93,17 +134,17 @@ public sealed class RegistrationValidationTests
         model.MaritalStatus = SocialStatus.Married;
         model.Spouses =
         [
-            new MissingViewModel.SpouseInputModelMissing
+            new FamilySpouse
             {
-                Name = "Synthetic Spouse",
-                NationalId = "١٢۳٤٥٦٧٨٩",
-                MarriageDate = new DateTime(2015, 1, 1)
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "١٢۳٤٥٦٧٨٩",
+                MarriageContractDate = new DateTime(2015, 1, 1)
             }
         ];
 
         Assert.Equal("123456789", model.NationalId);
         Assert.Equal("0591234567", model.PhoneNumber);
-        Assert.Equal("123456789", model.Spouses[0].NationalId);
+        Assert.Equal("123456789", model.Spouses[0].SpouseNationalId);
         Assert.Empty(Validate(model));
     }
 
@@ -133,11 +174,11 @@ public sealed class RegistrationValidationTests
         model.GuardianPhone = "٠٥٩١٢٣٤٥٦٧";
         model.Spouses =
         [
-            new SpouseInputModelMartyr
+            new FamilySpouse
             {
-                Name = "Synthetic Spouse",
-                NationalId = "١٢۳٤٥٦٧٨٩",
-                MarriageDate = new DateTime(2015, 1, 1)
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "١٢۳٤٥٦٧٨٩",
+                MarriageContractDate = new DateTime(2015, 1, 1)
             }
         ];
 

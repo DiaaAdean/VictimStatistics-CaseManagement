@@ -1,6 +1,6 @@
-namespace VictimStatistics.ViewModels;
+namespace VictimStatistics.Models;
 
-internal static class LocalizedDigits
+public static class LocalizedDigits
 {
     public static string? ToAscii(string? value)
     {

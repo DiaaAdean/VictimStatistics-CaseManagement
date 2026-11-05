@@ -233,7 +233,7 @@ namespace VictimStatistics.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("MarriageContractDate")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<string>("SpouseName")
                         .IsRequired()
@@ -267,7 +267,7 @@ namespace VictimStatistics.Data.Migrations
 
                     b.Property<DateTime?>("BirthDate")
                         .IsRequired()
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<int?>("ChildrenUnder15Count")
                         .HasColumnType("int");
@@ -351,12 +351,8 @@ namespace VictimStatistics.Data.Migrations
                     b.Property<string>("GuardianPhone")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("MartyrId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("MartyrdomDate")
-                        .IsRequired()
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.ToTable("Martyrs", (string)null);
                 });
@@ -366,15 +362,10 @@ namespace VictimStatistics.Data.Migrations
                     b.HasBaseType("VictimStatistics.Models.Victim");
 
                     b.Property<DateTime?>("DisappearanceDate")
-                        .IsRequired()
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<string>("LastKnownLocation")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("MissingId")
-                        .HasColumnType("int");
 
                     b.ToTable("Missings", (string)null);
                 });
@@ -384,8 +375,7 @@ namespace VictimStatistics.Data.Migrations
                     b.HasBaseType("VictimStatistics.Models.Victim");
 
                     b.Property<DateTime?>("ArrestDate")
-                        .IsRequired()
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<string>("CurrentPrisonName")
                         .IsRequired()
@@ -394,9 +384,6 @@ namespace VictimStatistics.Data.Migrations
                     b.Property<string>("HealthStatusAfterArrest")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PrisonerId")
-                        .HasColumnType("int");
 
                     b.ToTable("Prisoners", (string)null);
                 });
@@ -468,7 +455,7 @@ namespace VictimStatistics.Data.Migrations
                     b.HasOne("VictimStatistics.Models.Victim", null)
                         .WithOne()
                         .HasForeignKey("VictimStatistics.Models.Martyr", "VictimId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -477,7 +464,7 @@ namespace VictimStatistics.Data.Migrations
                     b.HasOne("VictimStatistics.Models.Victim", null)
                         .WithOne()
                         .HasForeignKey("VictimStatistics.Models.Missing", "VictimId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -486,7 +473,7 @@ namespace VictimStatistics.Data.Migrations
                     b.HasOne("VictimStatistics.Models.Victim", null)
                         .WithOne()
                         .HasForeignKey("VictimStatistics.Models.Prisoner", "VictimId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

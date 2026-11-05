@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -11,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using VictimStatistics;
 using VictimStatistics.Services;
 using VictimStatistics.Models;
@@ -22,6 +24,105 @@ namespace AdminProvisioning.Tests;
 
 public sealed class AdminControllerSecurityTests
 {
+    [Fact]
+    public async Task Case_update_does_not_report_success_when_details_cannot_be_reloaded()
+    {
+        var adminService = new FakeAdminService { CaseDetailsResult = null };
+        var controller = new CasesController(adminService, NullLogger<CasesController>.Instance);
+        var model = new PersonDetailsViewModel
+        {
+            VictimId = 41,
+            FullName = "Synthetic prisoner",
+            NationalId = "123456789",
+            BirthDate = new DateTime(1990, 1, 1),
+            Gender = GenderType.Male,
+            Status = VictimStatus.Prisoner,
+            ProviderType = FinancialProviderType.Bank,
+            SelectedBank = BankName.BankOfPalestine,
+            FinancialAccountNumber = "synthetic-account",
+            Address = AddressArea.CenterCity,
+            MaritalStatus = SocialStatus.Single,
+            PhoneNumber = "0590000000",
+            ArrestDate = new DateTime(2020, 1, 1),
+            CurrentPrisonName = "Synthetic prison",
+            HealthStatusAfterArrest = "Synthetic health",
+            Spouses = []
+        };
+
+        var result = await controller.UpdateCase(41, model);
+
+        var response = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(500, response.StatusCode);
+        Assert.Equal(1, adminService.UpdatePersonCalls);
+    }
+
+    [Fact]
+    public async Task Case_update_rejects_polygamous_marital_status_for_female()
+    {
+        var adminService = new FakeAdminService();
+        var controller = new CasesController(adminService, NullLogger<CasesController>.Instance);
+        var model = new PersonDetailsViewModel
+        {
+            VictimId = 41,
+            FullName = "Synthetic prisoner",
+            NationalId = "123456789",
+            BirthDate = new DateTime(1990, 1, 1),
+            Gender = GenderType.Female,
+            Status = VictimStatus.Prisoner,
+            ProviderType = FinancialProviderType.Bank,
+            SelectedBank = BankName.BankOfPalestine,
+            FinancialAccountNumber = "synthetic-account",
+            Address = AddressArea.CenterCity,
+            MaritalStatus = SocialStatus.Polygamous,
+            PhoneNumber = "0590000000",
+            ArrestDate = new DateTime(2020, 1, 1),
+            CurrentPrisonName = "Synthetic prison",
+            HealthStatusAfterArrest = "Synthetic health",
+            Spouses = []
+        };
+
+        var result = await controller.UpdateCase(41, model);
+
+        var response = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Contains(
+            "حالة متعدد متاحة للذكور فقط.",
+            Assert.IsAssignableFrom<IEnumerable<string>>(
+                response.Value!.GetType().GetProperty("errors")!.GetValue(response.Value)));
+        Assert.Equal(0, adminService.UpdatePersonCalls);
+    }
+
+    [Fact]
+    public async Task Case_update_rejects_missing_transition_without_required_subtype_data()
+    {
+        var adminService = new FakeAdminService();
+        var controller = new CasesController(adminService, NullLogger<CasesController>.Instance);
+        var model = new PersonDetailsViewModel
+        {
+            VictimId = 41,
+            FullName = "Synthetic missing person",
+            NationalId = "123456789",
+            BirthDate = new DateTime(1990, 1, 1),
+            Gender = GenderType.Male,
+            Status = VictimStatus.Missing,
+            ProviderType = FinancialProviderType.Bank,
+            SelectedBank = BankName.BankOfPalestine,
+            FinancialAccountNumber = "synthetic-account",
+            Address = AddressArea.CenterCity,
+            MaritalStatus = SocialStatus.Single,
+            PhoneNumber = "0590000000",
+            Spouses = []
+        };
+
+        var result = await controller.UpdateCase(41, model);
+
+        var response = Assert.IsType<BadRequestObjectResult>(result);
+        var errors = Assert.IsAssignableFrom<IEnumerable<string>>(
+            response.Value!.GetType().GetProperty("errors")!.GetValue(response.Value));
+        Assert.Contains("تاريخ الاختفاء مطلوب", errors);
+        Assert.Contains("آخر مكان معروف مطلوب", errors);
+        Assert.Equal(0, adminService.UpdatePersonCalls);
+    }
+
     [Fact]
     public async Task Anonymous_user_is_rejected_from_admin_dashboard()
     {
@@ -488,12 +589,15 @@ public sealed class AdminControllerSecurityTests
         private int getCasesCalls;
         private int editLookupCalls;
         private int editUpdateCalls;
+        private int updatePersonCalls;
 
         public int DashboardCalls => Volatile.Read(ref dashboardCalls);
         public int DeleteCalls => Volatile.Read(ref deleteCalls);
         public int GetCasesCalls => Volatile.Read(ref getCasesCalls);
         public int EditLookupCalls => Volatile.Read(ref editLookupCalls);
         public int EditUpdateCalls => Volatile.Read(ref editUpdateCalls);
+        public int UpdatePersonCalls => Volatile.Read(ref updatePersonCalls);
+        public PersonDetailsViewModel? CaseDetailsResult { get; set; } = new();
         public string? LastIdFilter { get; private set; }
         public string? LastDeletedNationalId { get; private set; }
         public AdminEditVictimViewModel? LastEditModel { get; private set; }
@@ -521,6 +625,21 @@ public sealed class AdminControllerSecurityTests
             LastDeletedNationalId = nationalId;
             Interlocked.Increment(ref deleteCalls);
             return true;
+        }
+
+        public bool DeleteCaseByVictimId(int victimId)
+        {
+            Interlocked.Increment(ref deleteCalls);
+            return true;
+        }
+
+        public Task<PersonDetailsViewModel?> GetCaseDetailsAsync(int id) =>
+            Task.FromResult(CaseDetailsResult);
+
+        public Task<bool> UpdatePersonAsync(PersonDetailsViewModel model)
+        {
+            Interlocked.Increment(ref updatePersonCalls);
+            return Task.FromResult(true);
         }
 
         public AdminEditLookupResult GetVictimForEdit(int victimId, VictimStatus expectedStatus)

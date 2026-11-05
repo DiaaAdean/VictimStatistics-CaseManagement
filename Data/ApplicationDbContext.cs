@@ -16,32 +16,50 @@ namespace VictimStatistics.Data
         public DbSet<FamilySpouse> Spouses { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder); // ضروري لـ Identity
+            base.OnModelCreating(modelBuilder);
 
-            // 1. استراتيجية الوراثة (Standard TPT)
+            // TPT
             modelBuilder.Entity<Victim>().UseTptMappingStrategy();
 
-            // 2. الحل الصحيح لتحويل كل الـ Enums لنصوص تلقائياً
+            // Enums conversion (خليه لحاله)
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 foreach (var property in entityType.GetProperties())
                 {
-                    // التحقق إذا كان نوع الحقل Enum أو Enum قابل للإلغاء (Nullable)
                     var type = property.ClrType;
                     if (type.IsEnum || (Nullable.GetUnderlyingType(type)?.IsEnum ?? false))
                     {
-                        // استخدام الـ Converter بشكل صحيح
-                        // الدالة الصحيحة هي HasConversion وليس SetPropertyValueConverter
-                        property.SetValueConverter(
-                            (Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter)
-                            Activator.CreateInstance(typeof(Microsoft.EntityFrameworkCore.Storage.ValueConversion.EnumToStringConverter<>)
-                            .MakeGenericType(Nullable.GetUnderlyingType(type) ?? type))
-                        );
+                        var converterType = typeof(Microsoft.EntityFrameworkCore.Storage.ValueConversion.EnumToStringConverter<>)
+                            .MakeGenericType(Nullable.GetUnderlyingType(type) ?? type);
+                        var converter = Activator.CreateInstance(converterType)
+                            as Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter
+                            ?? throw new InvalidOperationException(
+                                $"Could not create an enum value converter for '{type}'.");
+                        property.SetValueConverter(converter);
                     }
                 }
             }
 
-            // 3. تأكيد أسماء الجداول بالجمع (Standard)
+            // العلاقات (برا اللوب ❗)
+            modelBuilder.Entity<Martyr>()
+                .HasOne<Victim>()
+                .WithOne()
+                .HasForeignKey<Martyr>(x => x.VictimId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Missing>()
+                .HasOne<Victim>()
+                .WithOne()
+                .HasForeignKey<Missing>(x => x.VictimId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Prisoner>()
+                .HasOne<Victim>()
+                .WithOne()
+                .HasForeignKey<Prisoner>(x => x.VictimId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // الجداول
             modelBuilder.Entity<Victim>().ToTable("Victims");
             modelBuilder.Entity<Martyr>().ToTable("Martyrs");
             modelBuilder.Entity<Prisoner>().ToTable("Prisoners");

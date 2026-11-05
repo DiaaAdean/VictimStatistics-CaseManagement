@@ -1,4 +1,5 @@
-﻿@model VictimStatistics.ViewModels.AdminDashboardViewModel
+﻿// تسجيل الخروج
+@model VictimStatistics.ViewModels.AdminDashboardViewModel
 @{
     Layout = null;
     ViewData["Title"] = "لوحة تحكم الأدمن";
@@ -8,13 +9,15 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] – نظام إحصائيات الضحايا</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css"
-          integrity="sha384-1LVbHsS+hbmr6S9bFoJvcMl+apud9TelO3PJuRW4IUXZyM5Tj5qqMfELsh9R6uG/" crossorigin="anonymous" />
+    <title>@ViewData["Title"] – نظام إحصائيات الحالات</title>
+    @Html.AntiForgeryToken()
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css" />
     <style>
         /* ═══════════════════════════════════════════════════════
-           VARIABLES
-        ═══════════════════════════════════════════════════════ */
+                                   VARIABLES
+                                ═══════════════════════════════════════════════════════ */
         :root {
             --pri: #0F6E56;
             --pri-dark: #085041;
@@ -39,8 +42,8 @@
         }
 
         /* ═══════════════════════════════════════════════════════
-           RESET / BASE
-        ═══════════════════════════════════════════════════════ */
+                                   RESET / BASE
+                                ═══════════════════════════════════════════════════════ */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -57,12 +60,8 @@
         }
 
         /* ═══════════════════════════════════════════════════════
-           SIDEBAR
-        ═══════════════════════════════════════════════════════ */
-        /* ═══════════════════════════════════════════════════════
-           MODERN SIDEBAR
-        ═══════════════════════════════════════════════════════ */
-
+                                   SIDEBAR
+                                ═══════════════════════════════════════════════════════ */
         #sidebar {
             position: fixed;
             top: 0;
@@ -77,8 +76,6 @@
             box-shadow: -10px 0 30px rgba(0,0,0,0.05);
             transition: transform .3s cubic-bezier(.4,0,.2,1);
         }
-
-        /* LOGO */
 
         .sb-logo {
             padding: 1.5rem 1.2rem;
@@ -116,8 +113,6 @@
             margin-top: 2px;
         }
 
-        /* NAVIGATION */
-
         .sb-nav {
             flex: 1;
             padding: 1rem 0.8rem;
@@ -127,8 +122,6 @@
             overflow-y: auto;
         }
 
-            /* SCROLLBAR */
-
             .sb-nav::-webkit-scrollbar {
                 width: 6px;
             }
@@ -137,8 +130,6 @@
                 background: rgba(0,0,0,0.08);
                 border-radius: 20px;
             }
-
-        /* NAV LINK */
 
         .nav-link {
             position: relative;
@@ -159,15 +150,11 @@
             transition: all .18s ease;
         }
 
-            /* ICON */
-
             .nav-link i {
                 font-size: 20px;
                 flex-shrink: 0;
                 transition: transform .18s ease;
             }
-
-            /* HOVER */
 
             .nav-link:hover {
                 background: rgba(15,110,86,0.06);
@@ -179,16 +166,12 @@
                     transform: scale(1.08);
                 }
 
-            /* ACTIVE */
-
             .nav-link.active {
                 background: linear-gradient( 135deg, var(--pri), var(--pri-dark) );
                 color: #fff;
                 font-weight: 700;
                 box-shadow: 0 10px 24px rgba(15,110,86,0.18);
             }
-
-                /* ACTIVE INDICATOR */
 
                 .nav-link.active::before {
                     content: '';
@@ -202,8 +185,6 @@
                     background: var(--pri-mid);
                 }
 
-            /* LOGOUT */
-
             .nav-link.logout {
                 color: var(--red);
             }
@@ -214,174 +195,67 @@
                     transform: translateX(-3px);
                 }
 
-        /* FOOTER */
-
-        .sb-footer {
-            padding: 0.9rem;
-            border-top: 1px solid rgba(0,0,0,0.06);
-            background: rgba(0,0,0,0.015);
-        }
-        /* #sidebar {
-            position: fixed;
-            top: 0;
-            right: 0;
-            width: var(--sw);
-            height: 100%;
-            background: var(--white);
-            border-left: 0.5px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            z-index: 200;
-            transition: transform .3s cubic-bezier(.4,0,.2,1);
+        /* ─ CSS Classes لـ Table Cells (بدل Inline Styles) ─ */
+        .cell-muted {
+            color: var(--muted);
+            font-size: 12px;
         }
 
-        .sb-logo {
-            padding: 1.5rem 1.25rem 1rem;
-            border-bottom: 0.5px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .sb-logo-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: var(--pri);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-
-        .sb-logo-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text);
-            line-height: 1.3;
-        }
-
-        .sb-logo-sub {
-            font-size: 11px;
+        .cell-header {
+            font-weight: 600;
+            font-size: 12.5px;
             color: var(--muted);
         }
 
-        .sb-nav {
-            flex: 1;
-            padding: 1rem 0.75rem;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            overflow-y: auto;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
-            border-radius: var(--rad-sm);
-            color: var(--muted);
-            font-size: 13.5px;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            width: 100%;
-            text-align: right;
-            text-decoration: none;
-            transition: background .15s, color .15s;
-        }
-
-            .nav-link i {
-                font-size: 18px;
-                flex-shrink: 0;
-            }
-
-            .nav-link:hover {
-                background: var(--bg);
-                color: var(--text);
-            }
-
-            .nav-link.active {
-                background: var(--pri-lite);
-                color: var(--pri);
-                font-weight: 700;
-            }
-
-            .nav-link.logout {
-                color: var(--red);
-                margin-top: auto;
-            }
-
-                .nav-link.logout:hover {
-                    background: var(--red-lite);
-                }
-
-        .sb-footer {
-            padding: 0.75rem;
-            border-top: 0.5px solid var(--border);
-        } */
-
         /* ═══════════════════════════════════════════════════════
-           MAIN CONTENT
-        ═══════════════════════════════════════════════════════ */
-        #main {
-            margin-right: 280px;
-            /* margin-right: var(--sw); */
-            min-height: 100vh;
-            padding: 2rem;
-        }
-
-        /* ═══════════════════════════════════════════════════════
-           MOBILE TOPBAR
-        ═══════════════════════════════════════════════════════ */
-        #topbar {
-            display: none;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: var(--white);
-            border-bottom: 0.5px solid var(--border);
-            padding: 0 1rem;
-            height: 56px;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .topbar-logo {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--pri);
-        }
-
-        .hamburger {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            border: 0.5px solid var(--border);
-            background: transparent;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            color: var(--text);
+                                   MAIN CONTENT
+                                ═══════════════════════════════════════════════════════ */
+        main {
+            margin-right: var(--sw);
+            transition: margin .3s ease;
         }
 
         #backdrop {
             display: none;
             position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.35);
-            z-index: 150;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+            #backdrop.open {
+                display: block;
+            }
+
+        #sidebar.open {
+            transform: translateX(0);
         }
 
         /* ═══════════════════════════════════════════════════════
-           PAGE SECTIONS
-        ═══════════════════════════════════════════════════════ */
+                                   PAGE HEADER
+                                ═══════════════════════════════════════════════════════ */
+        .page-header {
+            padding: 2rem;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .page-header h1 {
+                font-size: 26px;
+                margin-bottom: 6px;
+            }
+
+            .page-header p {
+                font-size: 13px;
+                color: var(--muted);
+            }
+
+        /* ═══════════════════════════════════════════════════════
+                                   SECTIONS & VISIBILITY
+                                ═══════════════════════════════════════════════════════ */
         .section {
             display: none;
         }
@@ -390,568 +264,355 @@
                 display: block;
             }
 
-        .page-header {
-            margin-bottom: 1.5rem;
-        }
-
-            .page-header h1 {
-                font-size: 20px;
-                font-weight: 700;
-                color: var(--text);
-            }
-
-            .page-header p {
-                font-size: 13px;
-                color: var(--muted);
-                margin-top: 2px;
-            }
-
         /* ═══════════════════════════════════════════════════════
-           KPI CARDS
-        ═══════════════════════════════════════════════════════ */
+                                   KPI GRID
+                                ═══════════════════════════════════════════════════════ */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 14px;
-            margin-bottom: 1.75rem;
+            gap: 16px;
+            padding: 2rem;
         }
 
         .kpi-card {
-            background: var(--white);
-            border: 0.5px solid var(--border);
+            background: #fff;
+            padding: 1.5rem;
             border-radius: var(--rad);
-            padding: 1.25rem 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            border-right: 3px solid var(--border);
-            transition: transform .18s, box-shadow .18s;
-            position: relative;
-            overflow: hidden;
+            border: 1px solid var(--border);
+            text-align: center;
         }
 
-            .kpi-card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 6px 20px rgba(0,0,0,0.07);
-            }
-
-            .kpi-card.kpi-total {
-                border-right-color: #888780;
-            }
-
-            .kpi-card.kpi-martyr {
-                border-right-color: var(--red);
-            }
-
-            .kpi-card.kpi-missing {
-                border-right-color: var(--amb);
-            }
-
-            .kpi-card.kpi-prisoner {
-                border-right-color: var(--blu);
-            }
-
-            .kpi-card.kpi-recent {
-                border-right-color: var(--pur);
-            }
-
-        .kpi-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-
-        .kpi-total .kpi-icon {
-            background: #F1EFE8;
-            color: #5F5E5A;
-        }
-
-        .kpi-martyr .kpi-icon {
-            background: var(--red-lite);
-            color: var(--red);
-        }
-
-        .kpi-missing .kpi-icon {
-            background: var(--amb-lite);
-            color: var(--amb);
-        }
-
-        .kpi-prisoner .kpi-icon {
-            background: var(--blu-lite);
-            color: var(--blu);
-        }
-
-        .kpi-recent .kpi-icon {
-            background: var(--pur-lite);
-            color: var(--pur);
-        }
-
-        .kpi-num {
-            font-size: 28px;
+        .kpi-number {
+            font-size: 32px;
             font-weight: 900;
-            color: var(--text);
-            line-height: 1;
+            margin: 0.5rem 0;
         }
 
         .kpi-label {
             font-size: 12px;
             color: var(--muted);
-            font-weight: 500;
+            font-weight: 600;
         }
 
         /* ═══════════════════════════════════════════════════════
-           CHARTS GRID
-        ═══════════════════════════════════════════════════════ */
+                                   CHARTS
+                                ═══════════════════════════════════════════════════════ */
         .charts-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 14px;
-            margin-bottom: 1rem;
+            gap: 16px;
+            padding: 2rem;
         }
 
-        .chart-card {
-            background: var(--white);
-            border: 0.5px solid var(--border);
+        .chart-wrapper {
+            background: #fff;
+            padding: 1.5rem;
             border-radius: var(--rad);
-            padding: 1.25rem;
+            border: 1px solid var(--border);
+            height: 300px;
         }
-
-            .chart-card h3 {
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--text);
-                margin-bottom: 1rem;
-                padding-bottom: 0.75rem;
-                border-bottom: 0.5px solid var(--border);
-            }
-
-        .chart-wrap {
-            position: relative;
-            height: 220px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-            .chart-wrap canvas {
-                max-height: 220px;
-            }
 
         /* ═══════════════════════════════════════════════════════
-           FILTER BAR
-        ═══════════════════════════════════════════════════════ */
+                                   CASES TABLE
+                                ═══════════════════════════════════════════════════════ */
+        .section-cases {
+            padding: 2rem;
+        }
+
         .filter-bar {
-            background: var(--white);
-            border: 0.5px solid var(--border);
+            background: #fff;
+            padding: 1.5rem;
             border-radius: var(--rad);
-            padding: 1rem 1.25rem;
-            display: flex;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
             gap: 12px;
-            align-items: flex-end;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
+            align-items: end;
         }
 
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            flex: 1;
-            min-width: 160px;
-        }
-
-            .filter-group label {
-                font-size: 12px;
-                color: var(--muted);
-                font-weight: 600;
-            }
-
-            .filter-group input,
-            .filter-group select {
-                height: 36px;
-                border: 0.5px solid var(--border);
+            .filter-bar input,
+            .filter-bar select {
+                padding: 8px 12px;
+                border: 1px solid var(--border);
                 border-radius: var(--rad-sm);
-                padding: 0 10px;
                 font-family: 'Cairo', sans-serif;
                 font-size: 13px;
-                color: var(--text);
-                background: var(--bg);
-                outline: none;
-                transition: border-color .15s;
             }
 
-                .filter-group input:focus,
-                .filter-group select:focus {
-                    border-color: var(--pri);
-                    background: var(--white);
+            .filter-bar button {
+                padding: 8px 16px;
+                background: var(--pri);
+                color: #fff;
+                border: none;
+                border-radius: var(--rad-sm);
+                cursor: pointer;
+                font-family: 'Cairo', sans-serif;
+                font-weight: 600;
+                transition: opacity .2s;
+            }
+
+                .filter-bar button:hover {
+                    opacity: .88;
                 }
 
-        .btn-search {
-            height: 36px;
-            padding: 0 20px;
-            background: var(--pri);
-            color: #fff;
-            border: none;
-            border-radius: var(--rad-sm);
-            font-family: 'Cairo', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: opacity .15s;
-            flex-shrink: 0;
-            align-self: flex-end;
-        }
-
-            .btn-search:hover {
-                opacity: .88;
-            }
-
-        /* ═══════════════════════════════════════════════════════
-           TABLE
-        ═══════════════════════════════════════════════════════ */
-        .table-container {
-            background: var(--white);
-            border: 0.5px solid var(--border);
+        .table-wrapper {
+            background: #fff;
             border-radius: var(--rad);
+            border: 1px solid var(--border);
             overflow: hidden;
             position: relative;
         }
 
-        .table-meta {
-            padding: 0.875rem 1.25rem;
-            border-bottom: 0.5px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-            .table-meta span {
-                font-size: 12px;
-                color: var(--muted);
-            }
-
-            .table-meta strong {
-                color: var(--text);
-            }
-
         table {
             width: 100%;
             border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(15,110,86,0.04);
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
             font-size: 13px;
         }
 
-        thead th {
-            padding: 11px 14px;
-            text-align: right;
-            font-size: 11.5px;
-            font-weight: 700;
+        tbody tr:hover {
+            background: rgba(15,110,86,0.02);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem !important;
             color: var(--muted);
-            background: var(--bg);
-            border-bottom: 0.5px solid var(--border);
-            white-space: nowrap;
         }
 
-        tbody td {
-            padding: 11px 14px;
-            border-bottom: 0.5px solid var(--border);
-            vertical-align: middle;
-            color: var(--text);
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:hover td {
-            background: rgba(15,110,86,0.03);
-        }
-
-        /* badge نوع الحالة */
         .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 100px;
-            font-size: 11.5px;
-            font-weight: 700;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .badge-Martyr {
-            background: var(--red-lite);
-            color: var(--red);
+            background: #A32D2D;
+            color: #fff;
         }
 
         .badge-Missing {
-            background: var(--amb-lite);
-            color: var(--amb);
+            background: #854F0B;
+            color: #fff;
         }
 
         .badge-Prisoner {
-            background: var(--blu-lite);
-            color: var(--blu);
+            background: #185FA5;
+            color: #fff;
         }
 
-        /* Action buttons */
         .act-btns {
             display: flex;
             gap: 6px;
-            align-items: center;
         }
 
         .act-btn {
-            height: 28px;
-            padding: 0 10px;
-            border-radius: 6px;
-            border: 0.5px solid var(--border);
+            padding: 4px 8px;
             background: transparent;
-            font-family: 'Cairo', sans-serif;
-            font-size: 11.5px;
-            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: var(--rad-sm);
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            transition: background .12s, color .12s;
-            color: var(--muted);
-        }
-
-        .admin-flash {
-            margin: 0 0 1rem;
-            padding: 12px 16px;
-            border: 1px solid rgba(15,110,86,0.2);
-            border-radius: 8px;
-            background: var(--pri-lite);
-            color: var(--pri-dark);
-            font-weight: 700;
+            font-size: 11px;
+            color: var(--text);
+            transition: all .18s;
+            font-family: 'Cairo', sans-serif;
         }
 
             .act-btn:hover {
-                background: var(--bg);
-                color: var(--text);
+                background: rgba(15,110,86,0.06);
+                border-color: var(--pri);
+                color: var(--pri);
             }
 
             .act-btn.delete:hover {
                 background: var(--red-lite);
-                color: var(--red);
                 border-color: var(--red);
+                color: var(--red);
             }
 
-        /* Table loader overlay */
         #tableLoader {
             display: none;
             position: absolute;
-            inset: 0;
-            background: rgba(255,255,255,0.75);
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
             z-index: 10;
             align-items: center;
             justify-content: center;
-            flex-direction: column;
-            gap: 12px;
         }
-
-        .spinner {
-            width: 36px;
-            height: 36px;
-            border: 3px solid var(--border);
-            border-top-color: var(--pri);
-            border-radius: 50%;
-            animation: spin .6s linear infinite;
-        }
-
-        @@keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Empty state */
-        .empty-state {
-            padding: 3rem 1rem;
-            text-align: center;
-            color: var(--muted);
-        }
-
-            .empty-state i {
-                font-size: 40px;
-                margin-bottom: 10px;
-                display: block;
-                opacity: .35;
-            }
 
         /* ═══════════════════════════════════════════════════════
-           PAGINATION
-        ═══════════════════════════════════════════════════════ */
-        .pagination {
+                                   PAGINATION
+                                ═══════════════════════════════════════════════════════ */
+        .pagination-info {
+            padding: 1rem 1.5rem;
+            font-size: 12px;
+            color: var(--muted);
+            background: rgba(15,110,86,0.02);
+            border-top: 1px solid var(--border);
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
+        }
+
+        #paginationBar {
+            display: flex;
             gap: 4px;
-            padding: 1rem;
-            border-top: 0.5px solid var(--border);
-            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .page-btn {
-            min-width: 32px;
-            height: 32px;
-            padding: 0 8px;
-            border: 0.5px solid var(--border);
-            border-radius: 7px;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
             background: transparent;
-            font-family: 'Cairo', sans-serif;
-            font-size: 12.5px;
+            border-radius: 6px;
             cursor: pointer;
-            color: var(--muted);
-            transition: all .12s;
+            font-size: 12px;
+            font-family: 'Cairo', sans-serif;
+            transition: all .15s;
         }
 
             .page-btn:hover:not(:disabled) {
-                background: var(--bg);
-                color: var(--text);
+                background: var(--pri);
+                color: #fff;
+                border-color: var(--pri);
             }
 
             .page-btn.active {
                 background: var(--pri);
                 color: #fff;
                 border-color: var(--pri);
-                font-weight: 700;
             }
 
             .page-btn:disabled {
-                opacity: .4;
-                cursor: default;
+                opacity: .5;
+                cursor: not-allowed;
             }
 
         /* ═══════════════════════════════════════════════════════
-           EXPORT CARDS
-        ═══════════════════════════════════════════════════════ */
+                                   EXPORT SECTION
+                                ═══════════════════════════════════════════════════════ */
         .export-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 16px;
+            padding: 2rem;
         }
 
         .export-card {
-            background: var(--white);
-            border: 0.5px solid var(--border);
+            background: #fff;
+            padding: 1.5rem;
             border-radius: var(--rad);
-            padding: 1.75rem 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            transition: transform .18s, box-shadow .18s;
-            text-decoration: none;
-            color: inherit;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: transform .2s;
         }
 
             .export-card:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+                transform: translateY(-4px);
+                box-shadow: 0 8px 16px rgba(0,0,0,0.08);
             }
 
         .export-icon-wrap {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
+            width: 60px;
+            height: 60px;
+            border-radius: var(--rad);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 28px;
+            margin: 0 auto 12px;
         }
 
         .ec-all .export-icon-wrap {
-            background: var(--pri-lite);
+            background: rgba(15,110,86,0.1);
             color: var(--pri);
         }
 
         .ec-mar .export-icon-wrap {
-            background: var(--red-lite);
-            color: var(--red);
+            background: rgba(163,45,45,0.1);
+            color: #A32D2D;
         }
 
         .ec-mis .export-icon-wrap {
-            background: var(--amb-lite);
-            color: var(--amb);
+            background: rgba(133,79,11,0.1);
+            color: #854F0B;
         }
 
         .ec-pri .export-icon-wrap {
-            background: var(--blu-lite);
-            color: var(--blu);
+            background: rgba(24,95,165,0.1);
+            color: #185FA5;
         }
 
         .export-card h3 {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--text);
+            margin-bottom: 6px;
         }
 
         .export-card p {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--muted);
+            margin-bottom: 1rem;
             line-height: 1.5;
         }
 
         .export-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            height: 36px;
-            padding: 0 16px;
-            border-radius: var(--rad-sm);
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--pri);
+            color: #fff;
             border: none;
-            font-family: 'Cairo', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
+            border-radius: var(--rad-sm);
             cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
             text-decoration: none;
-            align-self: flex-start;
-            transition: opacity .15s;
+            transition: opacity .2s;
         }
 
             .export-btn:hover {
                 opacity: .88;
             }
 
-        .ec-all .export-btn {
-            background: var(--pri);
-            color: #fff;
-        }
-
-        .ec-mar .export-btn {
-            background: var(--red);
-            color: #fff;
-        }
-
-        .ec-mis .export-btn {
-            background: var(--amb);
-            color: #fff;
-        }
-
-        .ec-pri .export-btn {
-            background: var(--blu);
-            color: #fff;
-        }
-
         /* ═══════════════════════════════════════════════════════
-           DELETE MODAL
-        ═══════════════════════════════════════════════════════ */
+                                   DELETE MODAL
+                                ═══════════════════════════════════════════════════════ */
         #deleteModal {
             display: none;
             position: fixed;
-            inset: 0;
-            z-index: 500;
-            background: rgba(0,0,0,0.4);
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
             align-items: center;
             justify-content: center;
-            padding: 1rem;
         }
 
             #deleteModal.open {
@@ -959,52 +620,41 @@
             }
 
         .modal-box {
-            background: var(--white);
-            border-radius: 16px;
+            background: #fff;
             padding: 2rem;
-            max-width: 400px;
-            width: 100%;
+            border-radius: var(--rad);
+            max-width: 420px;
             text-align: center;
-            animation: modal-in .25s ease;
+            animation: slideUp .3s ease;
         }
 
-        @@keyframes modal-in {
+        @@keyframes slideUp {
             from {
-                transform: scale(.92);
                 opacity: 0;
+                transform: translateY(20px);
             }
 
             to {
-                transform: scale(1);
                 opacity: 1;
+                transform: translateY(0);
             }
         }
 
         .modal-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: var(--red-lite);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
+            font-size: 48px;
             color: var(--red);
-            margin: 0 auto 1.25rem;
+            margin-bottom: 1rem;
         }
 
         .modal-box h2 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 8px;
+            font-size: 18px;
+            margin-bottom: 12px;
         }
 
         .modal-box p {
             font-size: 13px;
             color: var(--muted);
             margin-bottom: 1.5rem;
-            line-height: 1.6;
         }
 
         .modal-actions {
@@ -1013,310 +663,226 @@
             justify-content: center;
         }
 
-        .btn-cancel {
-            height: 38px;
-            padding: 0 20px;
+        .btn-cancel,
+        .btn-confirm-delete {
+            padding: 8px 16px;
+            border: none;
             border-radius: var(--rad-sm);
-            border: 0.5px solid var(--border);
-            background: var(--bg);
-            font-family: 'Cairo', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
             cursor: pointer;
-            color: var(--muted);
-            transition: background .12s;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            transition: all .2s;
+        }
+
+        .btn-cancel {
+            background: rgba(0,0,0,0.05);
+            color: var(--text);
         }
 
             .btn-cancel:hover {
-                background: #e4e4e4;
+                background: rgba(0,0,0,0.1);
             }
 
         .btn-confirm-delete {
-            height: 38px;
-            padding: 0 20px;
-            border-radius: var(--rad-sm);
-            border: none;
             background: var(--red);
             color: #fff;
-            font-family: 'Cairo', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity .15s;
-            display: flex;
-            align-items: center;
-            gap: 7px;
         }
 
-            .btn-confirm-delete:hover {
+            .btn-confirm-delete:hover:not(:disabled) {
                 opacity: .88;
             }
 
+            .btn-confirm-delete:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+            }
+
         /* ═══════════════════════════════════════════════════════
-           RESPONSIVE – MOBILE
-        ═══════════════════════════════════════════════════════ */
+                                   RESPONSIVE
+                                ═══════════════════════════════════════════════════════ */
         @@media (max-width: 768px) {
-            #sidebar {
-                transform: translateX(100%);
-                box-shadow: -4px 0 20px rgba(0,0,0,0.1);
-            }
-
-                #sidebar.open {
-                    transform: translateX(0);
-                }
-
-            #backdrop.open {
-                display: block;
-            }
-
-            #main {
+            main {
                 margin-right: 0;
-                padding: 0;
             }
 
-            #topbar {
-                display: flex;
+            #sidebar {
+                position: fixed;
+                width: 260px;
+                transform: translateX(100%);
             }
 
-            .section.active {
-                padding: 1.25rem;
+            #backdrop {
+                display: none;
             }
 
-            .kpi-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .charts-grid {
-                grid-template-columns: 1fr;
-            }
-
+            .kpi-grid,
+            .charts-grid,
             .export-grid {
                 grid-template-columns: 1fr;
             }
 
             .filter-bar {
-                gap: 8px;
+                grid-template-columns: 1fr;
             }
 
-            .filter-group {
-                min-width: 100%;
+            table {
+                font-size: 12px;
             }
 
-            .table-meta {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 4px;
+            th, td {
+                padding: 10px;
             }
-            /* hide non-essential table columns on mobile */
-            thead th:nth-child(3),
-            tbody td:nth-child(3),
-            thead th:nth-child(5),
-            tbody td:nth-child(5),
-            thead th:nth-child(6),
-            tbody td:nth-child(6) {
-                display: none;
-            }
+
+                th:nth-child(3),
+                th:nth-child(5),
+                th:nth-child(6) {
+                    display: none;
+                }
+
+                td:nth-child(3),
+                td:nth-child(5),
+                td:nth-child(6) {
+                    display: none;
+                }
         }
     </style>
 </head>
 <body>
-    <form id="antiForgeryForm" method="post" hidden>
-        @Html.AntiForgeryToken()
-    </form>
+
     <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+    <div id="backdrop" onclick="closeSidebar()"></div>
     <aside id="sidebar">
+
         <div class="sb-logo">
-            <div class="sb-logo-icon"><i class="ti ti-shield-star"></i></div>
+            <div class="sb-logo-icon"><i class="ti ti-shield-heart"></i></div>
             <div>
-                <div class="sb-logo-title">نظام إحصائيات الضحايا</div>
-                <div class="sb-logo-sub">لوحة تحكم الأدمن</div>
+                <div class="sb-logo-title">نظام الحالات</div>
+                <div class="sb-logo-sub">V 1.0</div>
             </div>
         </div>
 
         <nav class="sb-nav">
-            <button class="nav-link active" data-section="sec-dashboard" onclick="showSection('sec-dashboard')" <span class="nav-indicator"></span>>
-                <i class="ti ti-layout-dashboard"></i>
-                <span>الرئيسية</span>
+            <button class="nav-link active" data-section="sec-dashboard" onclick="showSection('sec-dashboard')">
+                <i class="ti ti-chart-bar"></i> لوحة القيادة
             </button>
-
             <button class="nav-link" data-section="sec-cases" onclick="showSection('sec-cases')">
-                <i class="ti ti-clipboard-list"></i>
-                <span>العرض وإدارة الحالات</span>
+                <i class="ti ti-table"></i> إدارة الحالات
             </button>
-
             <button class="nav-link" data-section="sec-export" onclick="showSection('sec-export')">
-                <i class="ti ti-file-export"></i>
-                <span>لوحة التصدير</span>
+                <i class="ti ti-download"></i> التصدير
             </button>
-        </nav>
-
-        <div class="sb-footer">
-            <form method="post" action="/Identity/Account/Logout">
+            @* <button class="nav-link logout" onclick="document.querySelector('form[action*=Logout]').submit()">
+                <i class="ti ti-logout"></i> تسجيل الخروج *@
+            @* </button> *@
+            <form method="post" action="/Account/Logout" style="display:inline;">
                 @Html.AntiForgeryToken()
+
                 <button type="submit" class="nav-link logout">
-                    <i class="ti ti-logout"></i>
-                    <span>تسجيل الخروج</span>
+                    <i class="ti ti-logout"></i> تسجيل الخروج
                 </button>
             </form>
-        </div>
+        </nav>
+
+        @* <form method="post" action="/Account/Logout" style="display:none"></form> *@
     </aside>
 
-    <!-- ═══════════════════ BACKDROP ═══════════════════ -->
-    <div id="backdrop" onclick="closeSidebar()"></div>
-
-    <!-- ═══════════════════ TOPBAR (Mobile) ═══════════════════ -->
-    <header id="topbar">
-        <button class="hamburger" onclick="toggleSidebar()" aria-label="القائمة">
-            <i class="ti ti-menu-2"></i>
-        </button>
-        <div class="topbar-logo">نظام إحصائيات الضحايا</div>
-        <div style="width:36px"></div>
-    </header>
-
     <!-- ═══════════════════ MAIN ═══════════════════ -->
-    <main id="main">
-        @if (TempData["SuccessMessage"] is string successMessage)
-        {
-            <div class="admin-flash" role="status">@successMessage</div>
-        }
+    <main>
 
-        <!-- ════════════════ SECTION 1: DASHBOARD ════════════════ -->
+        <!-- ─── Dashboard ─── -->
         <section id="sec-dashboard" class="section active">
-
             <div class="page-header">
                 <h1>لوحة القيادة</h1>
-                <p>نظرة عامة على إحصائيات النظام</p>
+                <p>نظرة عامة على الإحصائيات والبيانات الرئيسية</p>
             </div>
 
-            <!-- KPI Cards -->
             <div class="kpi-grid">
-                <div class="kpi-card kpi-total">
-                    <div class="kpi-icon"><i class="ti ti-users"></i></div>
-                    <div class="kpi-num">@Model.TotalRegistered</div>
-                    <div class="kpi-label">إجمالي المسجلين</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">إجمالي الحالات</div>
+                    <div class="kpi-number" style="color:var(--text)">@Model.TotalRegistered</div>
                 </div>
-                <div class="kpi-card kpi-martyr">
-                    <div class="kpi-icon"><i class="ti ti-star"></i></div>
-                    <div class="kpi-num">@Model.TotalMartyrs</div>
-                    <div class="kpi-label">عدد الشهداء</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">الشهداء</div>
+                    <div class="kpi-number" style="color:#A32D2D">@Model.TotalMartyrs</div>
                 </div>
-                <div class="kpi-card kpi-missing">
-                    <div class="kpi-icon"><i class="ti ti-user-search"></i></div>
-                    <div class="kpi-num">@Model.TotalMissing</div>
-                    <div class="kpi-label">عدد المفقودين</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">المفقودون</div>
+                    <div class="kpi-number" style="color:#854F0B">@Model.TotalMissing</div>
                 </div>
-                <div class="kpi-card kpi-prisoner">
-                    <div class="kpi-icon"><i class="ti ti-lock"></i></div>
-                    <div class="kpi-num">@Model.TotalPrisoners</div>
-                    <div class="kpi-label">عدد الأسرى</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">الأسرى</div>
+                    <div class="kpi-number" style="color:#185FA5">@Model.TotalPrisoners</div>
                 </div>
-                <div class="kpi-card kpi-recent">
-                    <div class="kpi-icon"><i class="ti ti-clock-hour-4"></i></div>
-                    <div class="kpi-num">@Model.Last24HoursCount</div>
-                    <div class="kpi-label">المسجلون آخر 24 ساعة</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">آخر 24 ساعة</div>
+                    <div class="kpi-number" style="color:#534AB7">@Model.Last24HoursCount</div>
                 </div>
             </div>
 
-            <!-- Charts -->
             <div class="charts-grid">
-                <div class="chart-card">
-                    <h3><i class="ti ti-chart-pie-2" style="margin-left:6px;color:var(--pri)"></i>توزيع الحالات</h3>
-                    <div class="chart-wrap"><canvas id="chartStatus"></canvas></div>
+                <div class="chart-wrapper">
+                    <canvas id="chartStatus"></canvas>
                 </div>
-                <div class="chart-card">
-                    <h3><i class="ti ti-chart-donut" style="margin-left:6px;color:var(--pri)"></i>الفئات العمرية</h3>
-                    <div class="chart-wrap"><canvas id="chartAge"></canvas></div>
+                <div class="chart-wrapper">
+                    <canvas id="chartAge"></canvas>
                 </div>
-                <div class="chart-card">
-                    <h3><i class="ti ti-gender-bigender" style="margin-left:6px;color:var(--pri)"></i>توزيع الجنس</h3>
-                    <div class="chart-wrap"><canvas id="chartGender"></canvas></div>
+                <div class="chart-wrapper">
+                    <canvas id="chartGender"></canvas>
                 </div>
-                <div class="chart-card">
-                    <h3><i class="ti ti-chart-line" style="margin-left:6px;color:var(--pri)"></i>معدل التسجيل – آخر 7 أيام</h3>
-                    <div class="chart-wrap"><canvas id="chartLine"></canvas></div>
+                <div class="chart-wrapper">
+                    <canvas id="chartLine"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- ════════════════ SECTION 2: CASES ════════════════ -->
-        <section id="sec-cases" class="section">
-
+        <!-- ─── Cases Management ─── -->
+        <section id="sec-cases" class="section section-cases">
             <div class="page-header">
                 <h1>إدارة الحالات</h1>
-                <p>عرض وبحث وحذف الحالات المسجلة في النظام</p>
+                <p>البحث والفلترة والتعديل والحذف</p>
             </div>
 
-            <!-- Filters -->
             <div class="filter-bar">
-                <div class="filter-group">
-                    <label for="filterName">الاسم الرباعي</label>
-                    <input type="text" id="filterName" aria-label="الاسم الرباعي" placeholder="ابحث بالاسم..." />
-                </div>
-                <div class="filter-group">
-                    <label for="filterId">رقم الهوية</label>
-                    <input type="text" id="filterId" inputmode="numeric" autocomplete="off" placeholder="ابحث برقم الهوية..." maxlength="9" />
-                </div>
-                <div class="filter-group" style="max-width:180px">
-                    <label for="filterType">نوع الحالة</label>
-                    <select id="filterType">
-                        <option value="">الكل</option>
-                        <option value="Martyr">شهيد</option>
-                        <option value="Missing">مفقود</option>
-                        <option value="Prisoner">أسير</option>
-                    </select>
-                </div>
-                <button class="btn-search" onclick="loadCases(1)">
-                    <i class="ti ti-search"></i>
-                    بحث
-                </button>
+                <input type="text" id="filterName" placeholder="ابحث عن اسم..." />
+                <input type="text" id="filterId" placeholder="ابحث عن رقم هوية..." />
+                <select id="filterType">
+                    <option value="">جميع الأنواع</option>
+                    <option value="Martyr">شهداء</option>
+                    <option value="Missing">مفقودون</option>
+                    <option value="Prisoner">أسرى</option>
+                </select>
+                <button onclick="loadCases(1)"><i class="ti ti-search"></i> بحث</button>
             </div>
 
-            <!-- Table Container -->
-            <div class="table-container">
-                <div class="table-meta">
-                    <span>إجمالي النتائج: <strong id="totalCount">–</strong></span>
-                    <span id="pageInfo"></span>
+            <div class="table-wrapper">
+                <div id="tableLoader"><i class="ti ti-loader-2" style="font-size:28px;animation:spin 0.6s linear infinite"></i></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الهوية</th>
+                            <th>الاسم</th>
+                            <th>الجنس</th>
+                            <th>نوع الحالة</th>
+                            <th>المنطقة</th>
+                            <th>الحالة الاجتماعية</th>
+                            <th>التاريخ</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="casesBody">
+                        <tr><td colspan="8" class="empty-state">جاري تحميل البيانات...</td></tr>
+                    </tbody>
+                </table>
+                <div class="pagination-info">
+                    <span id="pageInfo">الصفحة 0</span>
+                    <div id="paginationBar"></div>
+                    <span><strong id="totalCount">0</strong> حالة</span>
                 </div>
-
-                <div style="overflow-x:auto; position:relative;">
-                    <!-- Spinner Overlay -->
-                    <div id="tableLoader" role="status" aria-live="polite">
-                        <div class="spinner"></div>
-                        <span style="font-size:12px;color:var(--muted)">جاري التحميل...</span>
-                    </div>
-
-                    <table id="casesTable">
-                        <thead>
-                            <tr>
-                                <th>رقم الهوية</th>
-                                <th>الاسم الرباعي</th>
-                                <th>الجنس</th>
-                                <th>نوع الحالة</th>
-                                <th>المنطقة</th>
-                                <th>الحالة الاجتماعية</th>
-                                <th>تاريخ التسجيل</th>
-                                <th>الإجراءات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="casesBody" aria-live="polite">
-                            <tr>
-                                <td colspan="8" class="empty-state">
-                                    <i class="ti ti-database-off"></i>
-                                    اضغط "بحث" لعرض البيانات
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <div class="pagination" id="paginationBar"></div>
             </div>
         </section>
 
-        <!-- ════════════════ SECTION 3: EXPORT ════════════════ -->
+        <!-- ─── Export ─── -->
         <section id="sec-export" class="section">
-
             <div class="page-header">
                 <h1>لوحة التصدير</h1>
                 <p>تصدير البيانات بصيغة CSV متوافقة مع Excel وتدعم اللغة العربية</p>
@@ -1327,7 +893,7 @@
                 <div class="export-card ec-all">
                     <div class="export-icon-wrap"><i class="ti ti-file-spreadsheet"></i></div>
                     <h3>جميع الحالات</h3>
-                    <p>تصدير سجل كامل لجميع الضحايا المسجلين في النظام بجميع تصنيفاتهم.</p>
+                    <p>تصدير سجل كامل لجميع الحالات المسجلين في النظام بجميع تصنيفاتهم.</p>
                     <a href="/Admin/Export" class="export-btn">
                         <i class="ti ti-download"></i> تصدير الكل
                     </a>
@@ -1366,19 +932,11 @@
     </main>
 
     <!-- ═══════════════════ DELETE MODAL ═══════════════════ -->
-    <dialog id="caseDetailsDialog" aria-labelledby="caseDetailsTitle"
-            style="border:0;border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:24px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.25)">
-        <h2 id="caseDetailsTitle">تفاصيل الحالة</h2>
-        <dl id="caseDetailsFields" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0"></dl>
-        <button type="button" class="btn-cancel" onclick="document.getElementById('caseDetailsDialog').close()">إغلاق</button>
-    </dialog>
-
-    <div id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div id="deleteModal">
         <div class="modal-box">
             <div class="modal-icon"><i class="ti ti-trash-x"></i></div>
-            <h2 id="deleteModalTitle">تأكيد الحذف</h2>
+            <h2>تأكيد الحذف</h2>
             <p id="modalMsg">هل أنت متأكد من حذف هذه الحالة نهائياً؟<br>لا يمكن التراجع عن هذا الإجراء.</p>
-            <p id="deleteError" role="alert" style="display:none;color:var(--red)"></p>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeDeleteModal()">إلغاء</button>
                 <button class="btn-confirm-delete" id="btnConfirmDelete" onclick="confirmDelete()">
@@ -1389,10 +947,10 @@
     </div>
 
     <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
-    <script src="~/js/normalize-localized-digits.js" asp-append-version="true"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
-            integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
+
+
         (function () {
             'use strict';
 
@@ -1410,8 +968,9 @@
                 labels:    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Last7DaysLabels))
             };
 
-            // ── الـ CSRF token للـ AJAX ───────────────────────────
-            var csrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            // ── الـ CSRF token للـ AJAX – مع null check ──────────
+            var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+            var csrfToken = tokenEl ? tokenEl.value : '';
 
             // ══════════════════════════════════════════════════════
             //  SPA Navigation
@@ -1429,8 +988,12 @@
                 closeSidebar();
 
                 // جلب الحالات عند فتح قسم الإدارة لأول مرة
-                if (id === 'sec-cases' && !casesLoaded) {
+                // لا تحمّل إذا كنا راجعين من التفاصيل (الـ hash handler سيتولى ذلك)
+                if (id === 'sec-cases' && !casesLoaded && !window.location.hash) {
                     loadCases(1);
+                }
+                if (id === 'sec-cases') {
+                    window.history.replaceState(null, '', window.location.pathname);
                 }
             };
 
@@ -1448,7 +1011,7 @@
             };
 
             // ══════════════════════════════════════════════════════
-            //  Chart.js – إعداد الخط وتعريب Tooltip
+            //  Chart.js Configuration
             // ══════════════════════════════════════════════════════
             Chart.defaults.font.family = "'Cairo', sans-serif";
             Chart.defaults.font.size   = 12;
@@ -1477,7 +1040,7 @@
                 options: pieOpts
             });
 
-            // Chart 2 – الفئات العمرية (Doughnut)
+            // Chart 2 – الفئات العمرية
             new Chart(document.getElementById('chartAge'), {
                 type: 'doughnut',
                 data: {
@@ -1565,76 +1128,52 @@
                     // تأخير 400ms لإظهار حالة التحميل
                     await new Promise(function (r) { setTimeout(r, 400); });
 
-                    var res = await fetch('/Admin/GetCases', {
-                        method: 'POST',
+                    // استخدام template literals بدل string concatenation
+                    var url = `/Admin/GetCases?page=${page}&name=${encodeURIComponent(name)}&id=${encodeURIComponent(id)}&type=${encodeURIComponent(type)}`;
+
+                    var res = await fetch(url, {
                         headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
                             'Accept': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest',
                             'RequestVerificationToken': csrfToken
-                        },
-                        body: new URLSearchParams({ page: page, name: name, id: id, type: type })
+                        }
                     });
-                    var data = await readAjaxJson(res);
-                    if (!Array.isArray(data.cases)
-                        || !Number.isInteger(data.currentPage)
-                        || !Number.isInteger(data.totalPages)
-                        || !Number.isInteger(data.totalCount)) {
-                        throw { kind: 'server' };
+
+                    if (res.status === 401) {
+                        var returnUrl = window.location.pathname + window.location.search;
+                        window.location.assign('/Account/Login?ReturnUrl=' + encodeURIComponent(returnUrl));
+                        return;
                     }
 
+                    if (res.status === 403) {
+                        throw new Error('ليس لديك صلاحية لعرض الحالات.');
+                    }
+
+                    if (!res.ok) {
+                        throw new Error('تعذر جلب الحالات (HTTP ' + res.status + ').');
+                    }
+
+                    var data = await res.json();
+
                     casesLoaded = true;
+
+                    // لو الصفحة المطلوبة أكبر من المتاح (مثلاً بعد حذف)، حمّل آخر صفحة
+                    if (page > data.totalPages && data.totalPages > 0) {
+                        loadCases(data.totalPages);
+                        return;
+                    }
+
                     renderRows(data.cases);
                     renderPagination(data.currentPage, data.totalPages, data.totalCount);
 
-                } catch (error) {
-                    showCasesMessage(getAjaxErrorMessage(error), 'ti-wifi-off');
+                } catch (e) {
+                    console.error('Failed to load admin cases:', e);
+                    document.getElementById('casesBody').innerHTML =
+                        '<tr><td colspan="8" class="empty-state"><i class="ti ti-wifi-off"></i>خطأ في جلب البيانات. يرجى المحاولة مجدداً.</td></tr>';
                 } finally {
                     loader.style.display = 'none';
                 }
             };
-
-            async function readAjaxJson(response) {
-                if (response.status === 401) throw { kind: 'unauthorized' };
-                if (response.status === 403) throw { kind: 'forbidden' };
-                if (!response.ok) throw { kind: 'server' };
-                if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
-                    throw { kind: 'server' };
-                }
-
-                try {
-                    var data = await response.json();
-                    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-                        throw new Error('Invalid response shape');
-                    }
-                    return data;
-                } catch {
-                    throw { kind: 'server' };
-                }
-            }
-
-            function getAjaxErrorMessage(error) {
-                if (error && error.kind === 'unauthorized') return 'انتهت الجلسة أو يلزم تسجيل الدخول مجدداً.';
-                if (error && error.kind === 'forbidden') return 'ليس لديك صلاحية لتنفيذ هذا الطلب.';
-                if (error && error.kind === 'server') return 'تعذر إكمال الطلب بسبب خطأ في الخادم. حاول لاحقاً.';
-                return 'تعذر الاتصال بالخادم. تحقق من الاتصال وحاول مجدداً.';
-            }
-
-            function showCasesMessage(message, iconName) {
-                var tbody = document.getElementById('casesBody');
-                while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
-                var row = document.createElement('tr');
-                var cell = document.createElement('td');
-                cell.colSpan = 8;
-                cell.className = 'empty-state';
-                var icon = document.createElement('i');
-                icon.className = 'ti ' + iconName;
-                icon.setAttribute('aria-hidden', 'true');
-                cell.appendChild(icon);
-                cell.appendChild(document.createTextNode(message));
-                row.appendChild(cell);
-                tbody.appendChild(row);
-            }
 
             function renderRows(cases) {
                 var tbody = document.getElementById('casesBody');
@@ -1644,116 +1183,42 @@
                     return;
                 }
 
-                while (tbody.firstChild) {
-                    tbody.removeChild(tbody.firstChild);
-                }
-
+                var html = '';
                 cases.forEach(function (c) {
-                    var row = document.createElement('tr');
-                    var nationalIdCell = appendTextCell(row, c.nationalId);
-                    nationalIdCell.style.cssText = 'font-weight:600;font-size:12.5px;color:var(--muted)';
-                    appendTextCell(row, c.fullName);
-                    appendTextCell(row, c.gender);
+                    html += '<tr>';
+                    // FIX: إضافة escHtml للبيانات المحقونة
+                    html += '<td class="cell-header">' + escHtml(c.nationalId) + '</td>';
+                    html += '<td>' + escHtml(c.fullName) + '</td>';
+                    html += '<td>' + escHtml(c.gender) + '</td>';
+                    html += '<td><span class="badge badge-' + escHtml(c.caseTypeKey) + '">' + escHtml(c.caseType) + '</span></td>';
+                    html += '<td>' + escHtml(c.address) + '</td>';
+                    html += '<td>' + escHtml(c.maritalStatus) + '</td>';
+                    html += '<td class="cell-muted">' + escHtml(c.recordedAt) + '</td>';
+                    html += '<td><div class="act-btns">';
 
-                    var caseTypeCell = document.createElement('td');
-                    var badge = document.createElement('span');
-                    var badgeClass = c.caseTypeKey === 'Martyr' || c.caseTypeKey === 'Missing' || c.caseTypeKey === 'Prisoner'
-                        ? 'badge-' + c.caseTypeKey
-                        : '';
-                    badge.className = badgeClass ? 'badge ' + badgeClass : 'badge';
-                    badge.textContent = textValue(c.caseType);
-                    caseTypeCell.appendChild(badge);
-                    row.appendChild(caseTypeCell);
-
-                    appendTextCell(row, c.address);
-                    appendTextCell(row, c.maritalStatus);
-
-                    var recordedAtCell = appendTextCell(row, c.recordedAt);
-                    recordedAtCell.style.cssText = 'color:var(--muted);font-size:12px';
-
-                    var actionsCell = document.createElement('td');
-                    var actions = document.createElement('div');
-                    actions.className = 'act-btns';
-                    var detailsButton = createActionButton('act-btn', 'تفاصيل', 'ti-eye', ' تفاصيل');
-                    detailsButton.setAttribute('aria-label', 'عرض تفاصيل ' + textValue(c.fullName));
-                    detailsButton.addEventListener('click', function () {
-                        showCaseDetails(c);
-                    });
-                    actions.appendChild(detailsButton);
+                    // FIX: URL صحيح مع template literal
+                    html += `<button class="act-btn" title="تفاصيل" onclick="location.href='/Admin/Case?id=${c.victimId}&returnPage=${currentPage}'">
+                        <i class="ti ti-eye"></i> تفاصيل
+                    </button>`;
 
                     var editRoutes = {
                         Martyr: '/Admin/Edit/Martyr/',
                         Missing: '/Admin/Edit/Missing/',
                         Prisoner: '/Admin/Edit/Prisoner/'
                     };
-                    var editButton = createActionButton('act-btn', 'تعديل', 'ti-edit', ' تعديل');
-                    editButton.disabled = !Number.isInteger(c.victimId) || c.victimId < 1 || !editRoutes[c.caseTypeKey];
-                    editButton.setAttribute('aria-label', 'تعديل ' + textValue(c.fullName));
-                    editButton.addEventListener('click', function () {
-                        if (!editButton.disabled) {
-                            window.location.assign(editRoutes[c.caseTypeKey] + encodeURIComponent(c.victimId));
-                        }
-                    });
-                    actions.appendChild(editButton);
+                    var editRoute = editRoutes[c.caseTypeKey];
+                    if (editRoute && Number.isInteger(c.victimId) && c.victimId > 0) {
+                        html += `<button class="act-btn" title="تعديل" onclick="location.href='${editRoute}${encodeURIComponent(c.victimId)}'">
+                            <i class="ti ti-edit"></i> تعديل
+                        </button>`;
+                    }
 
-                    var deleteButton = createActionButton('act-btn delete', 'حذف', 'ti-trash', ' حذف');
-                    deleteButton.addEventListener('click', function () {
-                        window.openDeleteModal(c.nationalId, c.fullName);
-                    });
-                    actions.appendChild(deleteButton);
-                    actionsCell.appendChild(actions);
-                    row.appendChild(actionsCell);
-                    tbody.appendChild(row);
-                });
-            }
-
-            function textValue(value) {
-                return value == null ? '' : String(value);
-            }
-
-            function appendTextCell(row, value) {
-                var cell = document.createElement('td');
-                cell.textContent = textValue(value);
-                row.appendChild(cell);
-                return cell;
-            }
-
-            function createActionButton(className, title, iconName, label) {
-                var button = document.createElement('button');
-                button.className = className;
-                button.type = 'button';
-                button.title = title;
-
-                var icon = document.createElement('i');
-                icon.className = 'ti ' + iconName;
-                icon.setAttribute('aria-hidden', 'true');
-                button.appendChild(icon);
-                button.appendChild(document.createTextNode(label));
-                return button;
-            }
-
-            function showCaseDetails(caseRow) {
-                var fields = document.getElementById('caseDetailsFields');
-                while (fields.firstChild) fields.removeChild(fields.firstChild);
-
-                [
-                    ['رقم الهوية', caseRow.nationalId],
-                    ['الاسم الرباعي', caseRow.fullName],
-                    ['الجنس', caseRow.gender],
-                    ['نوع الحالة', caseRow.caseType],
-                    ['منطقة السكن', caseRow.address],
-                    ['الحالة الاجتماعية', caseRow.maritalStatus],
-                    ['تاريخ التسجيل', caseRow.recordedAt]
-                ].forEach(function (item) {
-                    var term = document.createElement('dt');
-                    term.textContent = item[0];
-                    var value = document.createElement('dd');
-                    value.textContent = textValue(item[1]);
-                    fields.appendChild(term);
-                    fields.appendChild(value);
+                    html += '<button class="act-btn delete" title="حذف" onclick="openDeleteModal(\'' + c.nationalId + '\', \'' + escHtml(c.fullName) + '\')"><i class="ti ti-trash"></i> حذف</button>';
+                    html += '</div></td>';
+                    html += '</tr>';
                 });
 
-                document.getElementById('caseDetailsDialog').showModal();
+                tbody.innerHTML = html;
             }
 
             function renderPagination(page, totalPages, totalCount) {
@@ -1794,25 +1259,9 @@
 
             window.openDeleteModal = function (nationalId, name) {
                 pendingDeleteId = nationalId;
-                var deleteError = document.getElementById('deleteError');
-                deleteError.textContent = '';
-                deleteError.style.display = 'none';
-                var message = document.getElementById('modalMsg');
-                while (message.firstChild) {
-                    message.removeChild(message.firstChild);
-                }
-
-                message.appendChild(document.createTextNode('هل أنت متأكد من حذف حالة '));
-                var nameElement = document.createElement('strong');
-                nameElement.textContent = textValue(name);
-                message.appendChild(nameElement);
-                message.appendChild(document.createTextNode(' نهائياً؟'));
-                message.appendChild(document.createElement('br'));
-
-                var warning = document.createElement('span');
-                warning.style.cssText = 'font-size:12px;color:var(--red)';
-                warning.textContent = 'لا يمكن التراجع عن هذا الإجراء.';
-                message.appendChild(warning);
+                document.getElementById('modalMsg').innerHTML =
+                    'هل أنت متأكد من حذف حالة <strong>' + escHtml(name) + '</strong> نهائياً؟<br>' +
+                    '<span style="font-size:12px;color:var(--red)">لا يمكن التراجع عن هذا الإجراء.</span>';
                 document.getElementById('deleteModal').classList.add('open');
             };
 
@@ -1821,53 +1270,71 @@
                 pendingDeleteId = null;
             };
 
-            window.confirmDelete = async function () {
-                if (!pendingDeleteId) return;
+              window.confirmDelete = async function () {
+            if (!pendingDeleteId) return;
 
-                var btn = document.getElementById('btnConfirmDelete');
-                btn.disabled = true;
-                btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .6s linear infinite"></i> جاري الحذف...';
+            var btn = document.getElementById('btnConfirmDelete');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .6s linear infinite"></i> جاري الحذف...';
 
-                try {
-                    var res = await fetch('/Admin/DeleteCase', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'RequestVerificationToken': csrfToken
-                        },
-                        body: JSON.stringify({ nationalId: pendingDeleteId })
-                    });
-                    var data = await readAjaxJson(res);
-                    if (typeof data.success !== 'boolean') throw { kind: 'server' };
+            try {
+                var res = await fetch('/Admin/DeleteCase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': csrfToken   // ← هذا التعديل
+                    },
+                    body: JSON.stringify({ NationalId: pendingDeleteId })
+                });
 
-                    if (data && data.success === true) {
-                        closeDeleteModal();
-                        loadCases(currentPage);
-                    } else {
-                        var deleteError = document.getElementById('deleteError');
-                        deleteError.textContent = 'تعذر حذف الحالة. حاول مجدداً.';
-                        deleteError.style.display = 'block';
-                    }
-                } catch (error) {
-                    var deleteError = document.getElementById('deleteError');
-                    deleteError.textContent = getAjaxErrorMessage(error);
-                    deleteError.style.display = 'block';
-                } finally {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="ti ti-trash"></i> حذف نهائياً';
+                var data = await res.json();
+
+                if (data.success) {
+                    closeDeleteModal();
+                    loadCases(currentPage);
+                } else {
+                    alert('خطأ: ' + data.message);
                 }
-            };
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                alert('حدث خطأ في الاتصال. يرجى المحاولة مجدداً.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ti ti-trash"></i> حذف نهائياً';
+            }
+        };
+            // الانتقال لقسم الحالات تلقائياً لما يرجع من صفحة التفاصيل
+            if (window.location.hash === '#sec-cases') {
+                var returnPage = Number(new URLSearchParams(window.location.search).get('page')) || 1;
+                showSection('sec-cases');
+                loadCases(returnPage);
+                var el = document.getElementById('sec-cases');
+                if (el) setTimeout(function() { el.scrollIntoView({ behavior: 'smooth' }); }, 100);
+            }
 
             // Enter في حقول الفلتر يُشغّل البحث
             ['filterName', 'filterId', 'filterType'].forEach(function (id) {
-                document.getElementById(id).addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter') loadCases(1);
-                });
+                var element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') loadCases(1);
+                    });
+                }
             });
+
+            // ── Helper Function: Escape HTML ──
+            // (معرّفة مرة واحدة فقط – بدل التكرار)
+            function escHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
 
         }());
     </script>
 </body>
 </html>
+CSHARP

@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-
 namespace VictimStatistics.Models
 {
     [Table("Martyrs")]
@@ -12,9 +11,9 @@ namespace VictimStatistics.Models
             Status = VictimStatus.Martyr;
             RecordedAt = DateTime.Now;
         }
-        public int MartyrId { get; set; }
-        [Required(ErrorMessage = "تاريخ الاستشهاد مطلوب")]
+  
         [Display(Name = "تاريخ الاستشهاد")]
+        [Column(TypeName = "date")]
         [DataType(DataType.Date)]
         public DateTime? MartyrdomDate { get; set; }
 

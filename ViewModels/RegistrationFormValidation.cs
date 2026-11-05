@@ -31,6 +31,10 @@ internal static class RegistrationFormValidation
         {
             yield return Error("اختر الحالة الاجتماعية.", "MaritalStatus");
         }
+        else if (gender == GenderType.Female && maritalStatus == SocialStatus.Polygamous)
+        {
+            yield return Error("حالة متعدد متاحة للذكور فقط.", "MaritalStatus");
+        }
 
         if (providerType is not FinancialProviderType.Bank and not FinancialProviderType.Wallet)
         {
@@ -129,18 +133,18 @@ internal static class RegistrationFormValidation
             var spouse = spouseList[index];
             if (string.IsNullOrWhiteSpace(spouse.Name))
             {
-                yield return Error("اسم الزوج أو الزوجة مطلوب.", $"Spouses[{index}].Name");
+                yield return Error("اسم الزوج أو الزوجة مطلوب.", $"Spouses[{index}].SpouseName");
             }
 
             if (string.IsNullOrWhiteSpace(spouse.NationalId)
                 || !NationalIdPattern.IsMatch(spouse.NationalId))
             {
-                yield return Error("رقم هوية الزوج أو الزوجة غير صحيح.", $"Spouses[{index}].NationalId");
+                yield return Error("رقم هوية الزوج أو الزوجة غير صحيح.", $"Spouses[{index}].SpouseNationalId");
             }
 
             if (spouse.MarriageDate is null)
             {
-                yield return Error("تاريخ عقد الزواج مطلوب.", $"Spouses[{index}].MarriageDate");
+                yield return Error("تاريخ عقد الزواج مطلوب.", $"Spouses[{index}].MarriageContractDate");
             }
         }
     }

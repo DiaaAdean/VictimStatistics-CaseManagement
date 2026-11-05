@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using VictimStatistics.Models;
 
 namespace VictimStatistics.ViewModels
@@ -48,11 +48,11 @@ namespace VictimStatistics.ViewModels
         public string? DisplaceLocation { get; set; } // مكان النزوح (nullable)
 
         // --- الحالة الاجتماعية والأسرة ---
+        [Required(ErrorMessage = "الحالة الاجتماعية مطلوبة")]
         [Range(1, int.MaxValue, ErrorMessage = "اختر الحالة الاجتماعية")]
         public SocialStatus MaritalStatus { get; set; }
 
-        // قائمة الشركاء (أزواج أو زوجات) - تدعم التعدد للرجل والزوج الواحد للمرأة
-        public List<SpouseInputModelMissing>? Spouses { get; set; } = new List<SpouseInputModelMissing>();
+        public List<FamilySpouse>? Spouses { get; set; } = new List<FamilySpouse>();
         public bool HasLivingChildren { get; set; } = false; // هل لديه أبناء أحياء؟
 
         [Range(1, 40, ErrorMessage = "يرجى إدخال عدد صحيح للأبناء الأحياء")]
@@ -82,6 +82,7 @@ namespace VictimStatistics.ViewModels
   
 
 
+
     
 
         [Required(ErrorMessage = "تاريخ الاعتقال مطلوب")]
@@ -108,7 +109,10 @@ namespace VictimStatistics.ViewModels
                 SelectedWallet,
                 Gender,
                 MaritalStatus,
-                (Spouses ?? []).Select(spouse => (spouse.Name, spouse.NationalId, spouse.MarriageDate)));
+                (Spouses ?? []).Select(spouse => (
+                    (string?)spouse.SpouseName,
+                    (string?)spouse.SpouseNationalId,
+                    spouse.MarriageContractDate)));
     }
     public class SpouseInputModelMissing
     {

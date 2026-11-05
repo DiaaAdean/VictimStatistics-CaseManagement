@@ -52,7 +52,7 @@ namespace VictimStatistics.ViewModels
         public SocialStatus MaritalStatus { get; set; }
 
         // قائمة الشركاء (أزواج أو زوجات) - تدعم التعدد للرجل والزوج الواحد للمرأة
-        public List<SpouseInputModelMissing>? Spouses { get; set; } = new List<SpouseInputModelMissing>();
+        public List<FamilySpouse>? Spouses { get; set; } = new List<FamilySpouse>();
         public bool HasLivingChildren { get; set; } = false; // هل لديه أبناء أحياء؟
 
         [Range(1, 40, ErrorMessage = "يرجى إدخال عدد صحيح للأبناء الأحياء")]
@@ -85,7 +85,6 @@ namespace VictimStatistics.ViewModels
 
         [Required(ErrorMessage = "مكان الفقد مطلوب")]
         public string LastKnownLocation { get; set; } = string.Empty;
-
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
             RegistrationFormValidation.Validate(
                 IsDisplaced,
@@ -99,7 +98,10 @@ namespace VictimStatistics.ViewModels
                 SelectedWallet,
                 Gender,
                 MaritalStatus,
-                (Spouses ?? []).Select(spouse => (spouse.Name, spouse.NationalId, spouse.MarriageDate)));
+                (Spouses ?? []).Select(spouse => (
+                    (string?)spouse.SpouseName,
+                    (string?)spouse.SpouseNationalId,
+                    spouse.MarriageContractDate)));
 
         public class SpouseInputModelMissing
         {
@@ -119,4 +121,4 @@ namespace VictimStatistics.ViewModels
 
         }
     }
-    }
+}

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using VictimStatistics.Models;
 
 namespace VictimStatistics.Models
@@ -16,6 +17,7 @@ namespace VictimStatistics.Models
 
         [Required(ErrorMessage = "تاريخ الميلاد مطلوب")]
         [DataType(DataType.Date)]
+        [Column(TypeName = "date")]
         public DateTime? BirthDate { get; set; }
         [Range(1, int.MaxValue, ErrorMessage = "اختر الجنس")]
         public GenderType Gender { get; set; }
@@ -159,7 +161,9 @@ namespace VictimStatistics.Models
         JawwalPay = 1,
 
         [Display(Name = "بال بي (PalPay)")]
-        PalPay = 2
+        PalPay = 2,
+        [Display(Name = "مالتشات (maalchat)")]
+        maalchat = 3
 
     }
     public enum AddressArea

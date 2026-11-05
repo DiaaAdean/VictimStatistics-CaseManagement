@@ -246,15 +246,6 @@
             margin: 0 0 1.5rem;
         }
 
-        .vi-chips-lbl {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #555;
-            letter-spacing: .04em;
-            margin-bottom: 10px;
-        }
-
         .vi-chips {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -455,8 +446,8 @@
 
                 <div class="vi-divider"></div>
 
+                <label class="vi-lbl" id="statusLabel">تصنيف الحالة</label>
                 <div class="vi-chips" role="radiogroup" aria-labelledby="statusLabel">
-                    <span class="vi-chips-lbl" id="statusLabel">تصنيف الحالة</span>
                     <input type="radio" name="status" id="stMartyr" value="@VictimStatus.Martyr" checked />
                     <label class="vi-chip vi-active-martyr" for="stMartyr" onclick="viPickChip(this,'vi-active-martyr')">
                         <div class="vi-chip-icon"><i class="ti ti-feather"></i></div>

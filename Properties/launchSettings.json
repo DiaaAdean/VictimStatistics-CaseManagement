@@ -22,7 +22,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "launchUrl": "Register/CheckIdentity",  // أضف هذا السطر هنا
+      //"launchUrl": "Register/CheckIdentity",  // أضف هذا السطر هنا
       "applicationUrl": "https://localhost:7087;http://localhost:5187",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

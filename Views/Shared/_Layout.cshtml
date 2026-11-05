@@ -3,24 +3,60 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VictimStatistics</title>
+    <title>@ViewData["Title"] - إحصائيات الحالات</title>
+
+    <!-- إضافة خط Cairo لجمالية التصميم -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VictimStatistics.styles.css" asp-append-version="true" />
-    
-        @RenderSection("Styles", required: false)
-    
+
+    <style>
+        /* تطبيق الخط على كامل الموقع وضبط أساسيات الاتجاه */
+        body {
+            font-family: 'Cairo', sans-serif;
+            text-align: right;
+        }
+
+        .navbar-nav {
+            padding-right: 0;
+        }
+        /* تأثيرات حركية لزر الإدارة */
+        .admin-btn-nav {
+            background-color: #0F6E56;
+            color: white !important;
+            border-radius: 8px;
+            padding: 6px 18px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+            .admin-btn-nav:hover {
+                background-color: #0b5643;
+                transform: translateY(-1px);
+            }
+    </style>
+
+    @RenderSection("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3 d-none">
+    @* <header> 
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VictimStatistics</a>
+                <!-- الشعار / اسم النظام -->
+                <a class="navbar-brand fw-bold" style="color: #0F6E56;" asp-area="" asp-controller="Home" asp-action="Index">
+                    نظام إحصائيات الحالات
+                </a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <!-- الروابط الأساسية (الرئيسية، الخصوصية) -->
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">الرئيسية</a>
@@ -29,22 +65,31 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">الخصوصية</a>
                         </li>
                     </ul>
-                    <partial name="_LoginPartial" />
+
+                    <!-- القسم الأيسر: زر بوابة الإدارة + _LoginPartial -->
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="/Account/Login" class="btn btn-sm admin-btn-nav">
+                            بوابة الإدارة
+                        </a>
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
             </div>
         </nav>
-    </header>
+    </header> *@
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VictimStatistics - <a asp-area="" asp-controller="Home" asp-action="Privacy">الخصوصية</a>
+  @*   <footer class="border-top footer text-muted text-center mt-5">
+        <div class="container py-3">
+            &copy; 2026 - نظام إحصائيات الحالات - <a asp-area="" asp-controller="Home" asp-action="Privacy" style="color: #0F6E56; font-weight: 600;">سياسة الخصوصية</a>
         </div>
-    </footer>
+    </footer> *@
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,6 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-
 namespace VictimStatistics.Models
 {
     [Table("Missings")]
@@ -13,12 +12,11 @@ namespace VictimStatistics.Models
             RecordedAt = DateTime.Now;
 
         }
-        public int MissingId { get; set; }
 
         [DataType(DataType.Date)]
-        [Required(ErrorMessage = "تاريخ الاختفاء مطلوب")]
+        [Column(TypeName = "date")]
         public DateTime? DisappearanceDate { get; set; }
 
-        public string LastKnownLocation { get; set; } = string.Empty;
+        public string? LastKnownLocation { get; set; } = string.Empty;
     }
 }

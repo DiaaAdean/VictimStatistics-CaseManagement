@@ -70,9 +70,9 @@ namespace VictimStatistics.Services
                 {
                     martyr.Spouses = model.Spouses.Select(s => new FamilySpouse
                     {
-                        SpouseName = s.Name, // لاحظ التغيير لاسم الحقل في الموديل
-                        SpouseNationalId = s.NationalId, // لاحظ التغيير لاسم الحقل في الموديل
-                        MarriageContractDate = s.MarriageDate // لاحظ التغيير لاسم الحقل في الموديل
+                        SpouseName = s.SpouseName,
+                        SpouseNationalId = s.SpouseNationalId,
+                        MarriageContractDate = s.MarriageContractDate
                     }).ToList();
                 }
 
@@ -86,5 +86,7 @@ namespace VictimStatistics.Services
                 return false;
             }
         }
+
+
     }
 }
