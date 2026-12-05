@@ -78,7 +78,15 @@ public sealed class AdminControllerSecurityTests
             ArrestDate = new DateTime(2020, 1, 1),
             CurrentPrisonName = "Synthetic prison",
             HealthStatusAfterArrest = "Synthetic health",
-            Spouses = []
+            Spouses =
+            [
+                new FamilySpouse
+                {
+                    SpouseName = "Synthetic spouse",
+                    SpouseNationalId = "987654321",
+                    MarriageContractDate = new DateTime(2015, 1, 1)
+                }
+            ]
         };
 
         var result = await controller.UpdateCase(41, model);
@@ -122,6 +130,105 @@ public sealed class AdminControllerSecurityTests
         Assert.Contains("آخر مكان معروف مطلوب", errors);
         Assert.Equal(0, adminService.UpdatePersonCalls);
     }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public async Task Case_update_accepts_consistent_children_flags(
+        bool hasLivingChildren,
+        bool hasChildrenUnder15)
+    {
+        var adminService = new FakeAdminService();
+        var controller = new CasesController(adminService, NullLogger<CasesController>.Instance);
+        var model = ValidPrisonerUpdateModel();
+        model.HasLivingChildren = hasLivingChildren;
+        model.LivingChildrenCount = hasLivingChildren ? 2 : null;
+        model.HasChildrenUnder15 = hasChildrenUnder15;
+        model.ChildrenUnder15Count = hasChildrenUnder15 ? 1 : null;
+
+        var result = await controller.UpdateCase(41, model);
+
+        if (result is BadRequestObjectResult badRequest)
+        {
+            var errors = Assert.IsAssignableFrom<IEnumerable<string>>(
+                badRequest.Value!.GetType().GetProperty("errors")!.GetValue(badRequest.Value));
+            Assert.Fail(string.Join(" | ", errors));
+        }
+
+        Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(1, adminService.UpdatePersonCalls);
+    }
+
+    [Fact]
+    public async Task Case_update_rejects_under_fifteen_children_without_living_children_before_service_call()
+    {
+        var adminService = new FakeAdminService();
+        var controller = new CasesController(adminService, NullLogger<CasesController>.Instance);
+        var model = ValidPrisonerUpdateModel();
+        model.HasLivingChildren = false;
+        model.LivingChildrenCount = null;
+        model.HasChildrenUnder15 = true;
+        model.ChildrenUnder15Count = 1;
+
+        var result = await controller.UpdateCase(41, model);
+
+        var response = Assert.IsType<BadRequestObjectResult>(result);
+        var errors = Assert.IsAssignableFrom<IEnumerable<string>>(
+            response.Value!.GetType().GetProperty("errors")!.GetValue(response.Value));
+        Assert.Contains(
+            "لا يمكن تحديد أبناء دون 15 سنة دون وجود أبناء أحياء.",
+            errors);
+        Assert.Equal(0, adminService.UpdatePersonCalls);
+    }
+
+    [Fact]
+    public void Case_page_clears_child_options_and_counts_when_living_children_are_unchecked()
+    {
+        var repoRoot = new DirectoryInfo(AppContext.BaseDirectory);
+        while (repoRoot is not null
+            && !File.Exists(Path.Combine(repoRoot.FullName, "VictimStatistics.csproj")))
+        {
+            repoRoot = repoRoot.Parent;
+        }
+
+        Assert.NotNull(repoRoot);
+        var source = File.ReadAllText(Path.Combine(repoRoot!.FullName, "Views", "Admin", "Case.cshtml"));
+
+        Assert.Contains("if (!hasLivingChildrenForRules)", source);
+        Assert.Contains("setField('hasChildrenUnder15', false);", source);
+        Assert.Contains("setField('livingChildrenCount', null);", source);
+        Assert.Contains("setField('childrenUnder15Count', null);", source);
+        Assert.Contains("else if (!hasChildrenUnder15ForRules)", source);
+    }
+
+    private static PersonDetailsViewModel ValidPrisonerUpdateModel() => new()
+    {
+        VictimId = 41,
+        FullName = "Synthetic prisoner",
+        NationalId = "123456789",
+        BirthDate = new DateTime(1990, 1, 1),
+        Gender = GenderType.Male,
+        Status = VictimStatus.Prisoner,
+        ProviderType = FinancialProviderType.Bank,
+        SelectedBank = BankName.BankOfPalestine,
+        FinancialAccountNumber = "synthetic-account",
+        Address = AddressArea.CenterCity,
+        MaritalStatus = SocialStatus.Married,
+        PhoneNumber = "0590000000",
+        ArrestDate = new DateTime(2020, 1, 1),
+        CurrentPrisonName = "Synthetic prison",
+        HealthStatusAfterArrest = "Synthetic health",
+        Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ]
+    };
 
     [Fact]
     public async Task Anonymous_user_is_rejected_from_admin_dashboard()

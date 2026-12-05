@@ -41,6 +41,54 @@ public sealed class RegistrationValidationTests
         Assert.Contains(errors, error => error.MemberNames.Contains(nameof(model.ChildrenUnder15Count)));
     }
 
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    public void Martyr_child_data_validation_preserves_the_shared_relationship_rule(
+        bool hasLivingChildren,
+        bool hasChildrenUnder15,
+        bool isValid)
+    {
+        var model = ValidMartyrWithChildren(hasLivingChildren, hasChildrenUnder15);
+
+        Assert.Equal(isValid, !Validate(model).Any(error =>
+            error.MemberNames.Contains(nameof(model.HasChildrenUnder15))));
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    public void Missing_child_data_validation_preserves_the_shared_relationship_rule(
+        bool hasLivingChildren,
+        bool hasChildrenUnder15,
+        bool isValid)
+    {
+        var model = ValidMissingWithChildren(hasLivingChildren, hasChildrenUnder15);
+
+        Assert.Equal(isValid, !Validate(model).Any(error =>
+            error.MemberNames.Contains(nameof(model.HasChildrenUnder15))));
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    public void Prisoner_child_data_validation_preserves_the_shared_relationship_rule(
+        bool hasLivingChildren,
+        bool hasChildrenUnder15,
+        bool isValid)
+    {
+        var model = ValidPrisonerWithChildren(hasLivingChildren, hasChildrenUnder15);
+
+        Assert.Equal(isValid, !Validate(model).Any(error =>
+            error.MemberNames.Contains(nameof(model.HasChildrenUnder15))));
+    }
+
     [Fact]
     public void Prisoner_requires_the_selected_bank_for_bank_provider()
     {
@@ -299,6 +347,34 @@ public sealed class RegistrationValidationTests
         MaritalStatus = SocialStatus.Single
     };
 
+    private static MartyrViewModel ValidMartyrWithChildren(bool hasLivingChildren, bool hasChildrenUnder15)
+    {
+        var model = ValidMartyr();
+        var children = ChildData(hasLivingChildren, hasChildrenUnder15);
+        model.HasLivingChildren = children.HasLivingChildren;
+        model.LivingChildrenCount = children.LivingChildrenCount;
+        model.HasChildrenUnder15 = children.HasChildrenUnder15;
+        model.ChildrenUnder15Count = children.ChildrenUnder15Count;
+        model.MaritalStatus = SocialStatus.Married;
+        model.Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ];
+        if (hasChildrenUnder15)
+        {
+            model.GuardianName = "Synthetic Guardian";
+            model.GuardianId = "987654321";
+            model.GuardianPhone = "0591234567";
+        }
+
+        return model;
+    }
+
     private static MissingViewModel ValidMissing() => new()
     {
         NationalId = "123456789",
@@ -315,6 +391,27 @@ public sealed class RegistrationValidationTests
         MaritalStatus = SocialStatus.Single
     };
 
+    private static MissingViewModel ValidMissingWithChildren(bool hasLivingChildren, bool hasChildrenUnder15)
+    {
+        var model = ValidMissing();
+        var children = ChildData(hasLivingChildren, hasChildrenUnder15);
+        model.HasLivingChildren = children.HasLivingChildren;
+        model.LivingChildrenCount = children.LivingChildrenCount;
+        model.HasChildrenUnder15 = children.HasChildrenUnder15;
+        model.ChildrenUnder15Count = children.ChildrenUnder15Count;
+        model.MaritalStatus = SocialStatus.Married;
+        model.Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ];
+        return model;
+    }
+
     private static PrisonerViewModel ValidPrisoner() => new()
     {
         NationalId = "123456789",
@@ -330,6 +427,42 @@ public sealed class RegistrationValidationTests
         HealthStatusAfterArrest = "Synthetic status",
         MaritalStatus = SocialStatus.Single
     };
+
+    private static PrisonerViewModel ValidPrisonerWithChildren(bool hasLivingChildren, bool hasChildrenUnder15)
+    {
+        var model = ValidPrisoner();
+        var children = ChildData(hasLivingChildren, hasChildrenUnder15);
+        model.HasLivingChildren = children.HasLivingChildren;
+        model.LivingChildrenCount = children.LivingChildrenCount;
+        model.HasChildrenUnder15 = children.HasChildrenUnder15;
+        model.ChildrenUnder15Count = children.ChildrenUnder15Count;
+        model.MaritalStatus = SocialStatus.Married;
+        model.Spouses =
+        [
+            new FamilySpouse
+            {
+                SpouseName = "Synthetic Spouse",
+                SpouseNationalId = "987654321",
+                MarriageContractDate = new DateTime(2015, 1, 1)
+            }
+        ];
+        return model;
+    }
+
+    private static (
+        bool HasLivingChildren,
+        int? LivingChildrenCount,
+        bool HasChildrenUnder15,
+        int? ChildrenUnder15Count) ChildData(
+        bool hasLivingChildren,
+        bool hasChildrenUnder15)
+    {
+        return (
+            hasLivingChildren,
+            hasLivingChildren ? 2 : null,
+            hasChildrenUnder15,
+            hasChildrenUnder15 ? 1 : null);
+    }
 
     private sealed class FakeVictimService : IVictimService
     {

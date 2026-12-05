@@ -201,11 +201,16 @@ namespace VictimStatistics.Controllers
             if (model.IsDisplaced && string.IsNullOrWhiteSpace(model.DisplaceLocation))
                 ModelState.AddModelError(nameof(model.DisplaceLocation), "مكان النزوح مطلوب عند تحديد أن العائلة نازحة");
 
-            if (model.HasLivingChildren && !model.LivingChildrenCount.HasValue)
-                ModelState.AddModelError(nameof(model.LivingChildrenCount), "عدد الأطفال الأحياء مطلوب");
-
-            if (model.HasChildrenUnder15 && !model.ChildrenUnder15Count.HasValue)
-                ModelState.AddModelError(nameof(model.ChildrenUnder15Count), "عدد الأطفال دون 15 سنة مطلوب");
+            foreach (var childError in RegistrationFormValidation.ValidateChildData(
+                         model.HasLivingChildren,
+                         model.LivingChildrenCount,
+                         model.HasChildrenUnder15,
+                         model.ChildrenUnder15Count))
+            {
+                ModelState.AddModelError(
+                    childError.MemberNames.FirstOrDefault() ?? string.Empty,
+                    childError.ErrorMessage ?? "بيانات الأبناء غير متوافقة.");
+            }
 
             var spousesCount = model.Spouses.Count(s =>
                 !string.IsNullOrWhiteSpace(s.SpouseName)

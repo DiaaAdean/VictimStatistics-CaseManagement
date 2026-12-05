@@ -809,6 +809,7 @@ namespace VictimStatistics.Services
 
         private void DetachTrackedVictimAndSpouses(int? victimId)
         {
+
             if (victimId is not int id)
             {
                 return;

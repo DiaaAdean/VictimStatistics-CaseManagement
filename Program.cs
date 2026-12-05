@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.HttpOverrides;
 using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -72,18 +72,21 @@ namespace VictimStatistics
             var app = builder.Build();
 
             // ✅ تغيير 5: Seed حساب الأدمن تلقائياً
-            if (!builder.Configuration.GetValue<bool>("Diagnostics:SkipIdentitySeed"))
+            if (!builder.Configuration.GetValue<bool>("Diagnostics:SkipIdentitySeed", true))
             {
                 using (var scope = app.Services.CreateScope())
                 {
                     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
                     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
+                    var adminPassword = builder.Configuration["AdminSeed:Password"];
+                    if (string.IsNullOrWhiteSpace(adminPassword))
+                        throw new InvalidOperationException("Identity seeding requires AdminSeed:Password to be configured.");
+
                     if (!await roleManager.RoleExistsAsync("Admin"))
                         await roleManager.CreateAsync(new IdentityRole("Admin"));
 
                     const string adminUsername = "admin";
-                    const string adminPassword = "Admin@2025!"; // ← غيّره قبل النشر
 
                     var adminUser = await userManager.FindByNameAsync(adminUsername);
                     if (adminUser == null)

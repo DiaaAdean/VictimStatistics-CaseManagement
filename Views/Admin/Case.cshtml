@@ -757,64 +757,6 @@
             statusDrafts[status] = draft;
         }
 
-        //     async function saveCase() {
-
-        //                 var originalStatus =
-        //     Number(originalCase?.status || 0);
-
-        // var currentStatus =
-        //     getActiveStatus();
-
-        // if (originalStatus !== currentStatus) {
-
-        //     var oldName =
-        //         statusText[originalStatus];
-
-        //     var newName =
-        //         statusText[currentStatus];
-
-        //     var confirmed = confirm(
-        //         'سيتم تغيير الحالة من "' +
-        //         oldName +
-        //         '" إلى "' +
-        //         newName +
-        //         '".\n\n' +
-        //         'سيتم حذف بيانات الحالة السابقة نهائياً ' +
-        //         'والاحتفاظ ببيانات الحالة الجديدة فقط.\n\n' +
-        //         'هل تريد المتابعة؟'
-        //     );
-
-        //     if (!confirmed)
-        //         return;
-        // }
-        //         if (!validateEditForm()) return;
-
-        //         var payload = collectForm();
-        //         var button = document.getElementById('btnSave');
-        //         button.disabled = true;
-
-        //         try {
-        //             var response = await fetch(apiUrl, {
-        //                 method: 'PUT',
-        //                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        //                 body: JSON.stringify(payload)
-        //             });
-        //             var result = await response.json();
-
-        //             if (!response.ok || !result.success) {
-        //                 throw new Error(formatErrors(result));
-        //             }
-
-        //             currentCase = result.data || payload;
-        //             populate(currentCase);
-        //             setEditMode(false);
-        //             showAlert('success', result.message || 'تم تحديث بيانات الحالة بنجاح');
-        //         } catch (error) {
-        //             showAlert('danger', error.message || 'فشل حفظ بيانات الحالة');
-        //         } finally {
-        //             button.disabled = false;
-        //         }
-        //     }
                 async function saveCase() {
 
             var originalStatus = Number(originalCase?.status || 0);
@@ -1265,6 +1207,17 @@
                 var isPolygamous = marital === 3;
                 var showSpouses = (isMale && (isMarried || isPolygamous)) || (isFemale && isMarried);
                 var cards = getSpouseCards();
+
+                var hasLivingChildrenForRules = readChecked('hasLivingChildren');
+                var hasChildrenUnder15ForRules = readChecked('hasChildrenUnder15');
+                if (!hasLivingChildrenForRules) {
+                    setField('hasChildrenUnder15', false);
+                    setField('livingChildrenCount', null);
+                    setField('childrenUnder15Count', null);
+                    hasChildrenUnder15ForRules = false;
+                } else if (!hasChildrenUnder15ForRules) {
+                    setField('childrenUnder15Count', null);
+                }
 
                 // 1. تحقق من تعارض الحالة الاجتماعية مع الأزواج
                 var alertHost = document.getElementById('alertHost');

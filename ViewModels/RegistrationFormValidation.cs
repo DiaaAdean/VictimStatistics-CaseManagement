@@ -50,32 +50,18 @@ internal static class RegistrationFormValidation
             yield return Error("لا يمكن إدخال مكان نزوح إذا لم تكن العائلة نازحة.", "DisplaceLocation");
         }
 
-        if (hasLivingChildren && livingChildrenCount is null)
-        {
-            yield return Error("عدد الأبناء الأحياء مطلوب.", "LivingChildrenCount");
-        }
-        else if (!hasLivingChildren && livingChildrenCount.HasValue)
-        {
-            yield return Error("لا يمكن إدخال عدد الأبناء دون تحديد وجود أبناء أحياء.", "LivingChildrenCount");
-        }
-
         if (maritalStatus == SocialStatus.Single && hasLivingChildren)
         {
             yield return Error("لا يمكن تسجيل أبناء لحالة أعزب أو عزباء.", "HasLivingChildren");
         }
 
-        if (hasChildrenUnder15 && !hasLivingChildren)
+        foreach (var childError in ValidateChildData(
+                     hasLivingChildren,
+                     livingChildrenCount,
+                     hasChildrenUnder15,
+                     childrenUnder15Count))
         {
-            yield return Error("لا يمكن تحديد أبناء دون 15 سنة دون وجود أبناء أحياء.", "HasChildrenUnder15");
-        }
-
-        if (hasChildrenUnder15 && childrenUnder15Count is null)
-        {
-            yield return Error("عدد الأبناء دون 15 سنة مطلوب.", "ChildrenUnder15Count");
-        }
-        else if (!hasChildrenUnder15 && childrenUnder15Count.HasValue)
-        {
-            yield return Error("لا يمكن إدخال عدد الأبناء دون 15 سنة إذا لم يتم تحديد وجودهم.", "ChildrenUnder15Count");
+            yield return childError;
         }
 
         if (providerType == FinancialProviderType.Bank)
@@ -146,6 +132,36 @@ internal static class RegistrationFormValidation
             {
                 yield return Error("تاريخ عقد الزواج مطلوب.", $"Spouses[{index}].MarriageContractDate");
             }
+        }
+    }
+
+    internal static IEnumerable<ValidationResult> ValidateChildData(
+        bool hasLivingChildren,
+        int? livingChildrenCount,
+        bool hasChildrenUnder15,
+        int? childrenUnder15Count)
+    {
+        if (hasLivingChildren && livingChildrenCount is null)
+        {
+            yield return Error("عدد الأبناء الأحياء مطلوب.", "LivingChildrenCount");
+        }
+        else if (!hasLivingChildren && livingChildrenCount.HasValue)
+        {
+            yield return Error("لا يمكن إدخال عدد الأبناء دون تحديد وجود أبناء أحياء.", "LivingChildrenCount");
+        }
+
+        if (hasChildrenUnder15 && !hasLivingChildren)
+        {
+            yield return Error("لا يمكن تحديد أبناء دون 15 سنة دون وجود أبناء أحياء.", "HasChildrenUnder15");
+        }
+
+        if (hasChildrenUnder15 && childrenUnder15Count is null)
+        {
+            yield return Error("عدد الأبناء دون 15 سنة مطلوب.", "ChildrenUnder15Count");
+        }
+        else if (!hasChildrenUnder15 && childrenUnder15Count.HasValue)
+        {
+            yield return Error("لا يمكن إدخال عدد الأبناء دون 15 سنة إذا لم يتم تحديد وجودهم.", "ChildrenUnder15Count");
         }
     }
 
